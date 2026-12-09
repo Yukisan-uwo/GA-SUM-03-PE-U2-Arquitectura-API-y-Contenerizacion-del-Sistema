@@ -22,6 +22,7 @@ Se utiliza como punto de partida la implementación correspondiente a la entrega
 
 - Repositorio: https://github.com/Yukisan-uwo/PFC-SGRA
 - Commit base: `7340cdd5ddfc9d43efe3e1d397d76b8ae26407d3`
+- Contrato de referencia del PFC: https://github.com/Yukisan-uwo/PFC-SGRA/blob/7340cdd5ddfc9d43efe3e1d397d76b8ae26407d3/api/openapi.yaml 
 
 ## Experimentos
 
@@ -34,7 +35,6 @@ Se utiliza como punto de partida la implementación correspondiente a la entrega
 - `src/`: código de los microservicios.
 - `gateway/`: API Gateway.
 - `docker/`: configuración de infraestructura.
-- `api/`: contrato original del PFC.
 - `experimentos/`: scripts experimentales.
 - `data/`: datos crudos de los experimentos.
 - `analysis/`: procesamiento de resultados, tablas y gráficos.
