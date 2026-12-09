@@ -1,0 +1,847 @@
+openapi: 3.0.3
+info:
+  title: API REST interna del SGRA
+  version: 1.0.0
+  description: Contratos implementados y planificados entre servicios. El consumidor autorizado invoca al servicio propietario
+    identificado por x-microservicio por la red interna. Estas rutas no se publican en el API Gateway.
+    Bearer JWT representa el requisito de autenticación; el mecanismo de emisión y delegación para llamadas
+    internas se define en la estrategia de seguridad. En la PoC, MS01 usa JWT interno con audiencia MS05
+    y vigencia de 30 segundos. No se acepta la identidad del actor mediante cabeceras
+    sin verificar.
+servers:
+- url: /api/v1/interno
+  description: Base relativa al servicio propietario, no al Gateway.
+tags:
+- name: Refuerzos
+- name: Espacios
+- name: Identidad
+- name: Notificaciones
+- name: Integración académica
+security:
+- bearerAuth: []
+paths:
+  /sesiones/{sesionId}/cancelaciones-por-gestor:
+    parameters:
+    - $ref: ../components/parameters.yaml#/SesionIdRuta
+    post:
+      tags:
+      - Refuerzos
+      summary: Confirmar la cancelación de un refuerzo
+      description: 'Consumidores autorizados: MS02. Valida el actor gestor autenticado, la sesión, la
+        versión, el estado y la confirmación explícita. MS02 verifica la jurisdicción; MS01 preserva la
+        autoridad sobre el cambio de estado y registra la liberación diferida. Si el refuerzo ya fue cancelado
+        para esa versión, informa el estado sin repetir la transición.'
+      operationId: cancelarRefuerzoPorGestor
+      x-microservicio: MS01
+      x-requisitos:
+      - RF12
+      - RF14
+      x-estado-implementacion: planificado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CancelarRefuerzoPorGestor
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/SesionRefuerzo
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '409':
+          $ref: ../components/responses.yaml#/Conflicto
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /espacios/disponibilidad:
+    get:
+      tags:
+      - Espacios
+      summary: Consultar viabilidad de una asignación
+      description: 'Consumidores autorizados: MS01. La lectura es informativa; no crea ni revalida reservas.
+        Cuando se necesita información institucional vigente, no se confirma disponibilidad con información
+        desconocida.'
+      operationId: consultarDisponibilidadInterna
+      x-microservicio: MS02
+      x-requisitos:
+      - RF07
+      - RF08
+      - RF12
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      - $ref: ../components/parameters.yaml#/FechaDisponibilidad
+      - $ref: ../components/parameters.yaml#/HoraInicioDisponibilidad
+      - $ref: ../components/parameters.yaml#/DuracionDisponibilidad
+      - $ref: ../components/parameters.yaml#/CupoRequerido
+      - $ref: ../components/parameters.yaml#/FiltroTipoEspacio
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaEspaciosDisponibles
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /reservas/{solicitudReservaId}:
+    parameters:
+    - $ref: ../components/parameters.yaml#/SolicitudReservaIdRuta
+    get:
+      tags:
+      - Espacios
+      summary: Consultar el estado autoritativo de una reserva
+      description: 'Consumidores autorizados: MS01. Consulta por UUID una solicitud vinculada a su flujo,
+        incluso sin reserva efectiva. Devuelve estado, versión de programación y, cuando exista,
+        revisión de reserva para reconciliación.'
+      operationId: consultarEstadoReservaInterna
+      x-microservicio: MS02
+      x-requisitos:
+      - RF04
+      - RF07
+      - RF08
+      - RF12
+      - RF15
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/ReservaEspacio
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /sesiones/{sesionId}/reservas:
+    parameters:
+    - $ref: ../components/parameters.yaml#/SesionIdRuta
+    get:
+      tags:
+      - Espacios
+      summary: Consultar reservas por sesión y versión
+      description: 'Consumidores autorizados: MS01. Recupera el resultado por sesión y versión incluso si
+        no se conoce el UUID de solicitud. Una página vacía no confirma una asignación.'
+      operationId: consultarReservasPorProgramacion
+      x-microservicio: MS02
+      x-requisitos:
+      - RF04
+      - RF07
+      - RF08
+      - RF12
+      - RF15
+      x-estado-implementacion: planificado
+      parameters:
+      - name: versionProgramacion
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/VersionConsultaProgramacion
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaReservas
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /cuentas/{id}/correo:
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdRuta
+    get:
+      tags:
+      - Identidad
+      summary: Resolver el correo autorizado de una cuenta
+      description: 'Consumidores autorizados: MS04. Devuelve exclusivamente el correo necesario para entregar
+        un aviso cuyo destinatario ya está autorizado por el dominio. No se usa para enumerar cuentas.'
+      operationId: resolverCorreoCuenta
+      x-microservicio: MS03
+      x-requisitos:
+      - RF14
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/CorreoCuenta
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  /identidad-visual:
+    get:
+      tags:
+      - Identidad
+      summary: Consultar la identidad visual para reportes y avisos
+      description: 'Consumidores autorizados: MS01 y MS04. Devuelve la configuración vigente para componer
+        nuevos reportes y avisos.'
+      operationId: consultarIdentidadVisualInterna
+      x-microservicio: MS03
+      x-requisitos:
+      - RF13.6
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/ConfiguracionIdentidadVisual
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  /identidad-visual/logo/archivo:
+    get:
+      tags:
+      - Identidad
+      summary: Obtener el logo para reportes y avisos
+      description: 'Consumidores autorizados: MS01 y MS04. Devuelve la imagen autorizada asociada a la
+        configuración vigente.'
+      operationId: obtenerLogoInstitucionalInterno
+      x-microservicio: MS03
+      x-requisitos:
+      - RF13.6
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          $ref: ../components/responses.yaml#/ImagenInstitucional
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /auditoria/refuerzos:
+    get:
+      tags:
+      - Refuerzos
+      summary: Consultar auditoría de Refuerzos
+      description: 'Consumidores autorizados: MS03. Devuelve únicamente los registros del dominio propietario,
+        con actor, fecha y resultado. No permite modificar registros ni devuelve secretos.'
+      operationId: consultarAuditoriaLocalRefuerzos
+      x-microservicio: MS01
+      x-requisitos:
+      - RF13.3
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      - $ref: ../components/parameters.yaml#/FiltroUsuario
+      - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+      - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaAuditoria
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /auditoria/espacios:
+    get:
+      tags:
+      - Espacios
+      summary: Consultar auditoría de Espacios
+      description: 'Consumidores autorizados: MS03. Devuelve únicamente los registros del dominio propietario,
+        con actor, fecha y resultado. No permite modificar registros ni devuelve secretos.'
+      operationId: consultarAuditoriaLocalEspacios
+      x-microservicio: MS02
+      x-requisitos:
+      - RF13.3
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      - $ref: ../components/parameters.yaml#/FiltroUsuario
+      - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+      - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaAuditoria
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /auditoria/notificaciones:
+    get:
+      tags:
+      - Notificaciones
+      summary: Consultar auditoría de Notificaciones
+      description: 'Consumidores autorizados: MS03. Devuelve únicamente los registros del dominio propietario,
+        con actor, fecha y resultado. No permite modificar registros ni devuelve secretos.'
+      operationId: consultarAuditoriaLocalNotificaciones
+      x-microservicio: MS04
+      x-requisitos:
+      - RF13.3
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      - $ref: ../components/parameters.yaml#/FiltroUsuario
+      - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+      - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaAuditoria
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /auditoria/integracion-academica:
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar auditoría de Integración académica
+      description: 'Consumidores autorizados: MS03. Devuelve únicamente los registros del dominio propietario,
+        con actor, fecha y resultado. No permite modificar registros ni devuelve secretos.'
+      operationId: consultarAuditoriaLocalIntegracionAcademica
+      x-microservicio: MS05
+      x-requisitos:
+      - RF13.3
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/Pagina
+      - $ref: ../components/parameters.yaml#/TamanoPagina
+      - $ref: ../components/parameters.yaml#/Orden
+      - $ref: ../components/parameters.yaml#/FiltroUsuario
+      - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+      - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+      - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PaginaAuditoria
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '422':
+          $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /estudiantes/{academicoId}:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar una identidad estudiantil
+      description: 'Consumidores autorizados: MS01 y MS03. Referencia institucional para verificar identidad;
+        no crea ni modifica una cuenta local.'
+      operationId: consultarEstudianteInstitucional
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      - RF13.1
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PersonaAcademica
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /docentes/{academicoId}:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar una identidad docente
+      description: 'Consumidores autorizados: MS01 y MS03. Referencia institucional de solo lectura; MS03
+        conserva la vinculación local.'
+      operationId: consultarDocenteInstitucional
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      - RF11
+      - RF13.1
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PersonaAcademica
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /asignaturas/{academicoId}:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar una asignatura institucional
+      description: 'Consumidores autorizados: MS01. Consulta por referencia académica; el SGA es el propietario.
+        Una lectura informativa puede usar caché solo dentro de su vigencia.'
+      operationId: consultarAsignaturaInstitucional
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      - RF07
+      - RF11
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/AsignaturaAcademica
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /periodos-academicos:
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar períodos académicos
+      description: 'Consumidores autorizados: MS01. Devuelve los períodos del SGA, con su vigencia. Para
+        decisiones críticas debe verificarse el período actual.'
+      operationId: listarPeriodosInstitucionales
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      - RF07
+      - RF11
+      x-estado-implementacion: implementado
+      x-alcance-implementacion: PoC E2 - datos academicos sinteticos
+      parameters:
+      - name: X-Correlacion-Id
+        in: header
+        required: false
+        description: Identificador de correlación de la consulta.
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/PeriodosAcademicos
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /estudiantes/{academicoId}/matriculas:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar matrículas de un estudiante
+      description: 'Consumidores autorizados: MS01. Consulta el conjunto de matrículas del estudiante
+        para el período indicado. Devuelve una lista vacía cuando el origen confirma que no hay matrículas;
+        no confunde una fuente indisponible con ausencia.'
+      operationId: consultarMatriculasEstudiante
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      - RF11
+      x-estado-implementacion: implementado
+      x-alcance-implementacion: PoC E2 - datos academicos sinteticos
+      parameters:
+      - name: X-Correlacion-Id
+        in: header
+        required: false
+        description: Identificador de correlación de la consulta.
+        schema:
+          type: string
+          format: uuid
+      - name: periodoId
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/IdentificadorAcademico
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/MatriculasAcademicas
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /estudiantes/{academicoId}/contexto-academico:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Verificar matrícula y asignación docente
+      description: 'Consumidores autorizados: MS01. Verifica datos vigentes de la matrícula y del docente
+        del mismo paralelo. Si la asignación docente no existe, se omite en el contexto. MS01 decide si
+        se puede registrar la solicitud.'
+      operationId: consultarContextoEstudiante
+      x-microservicio: MS05
+      x-requisitos:
+      - RF01
+      x-estado-implementacion: implementado
+      x-alcance-implementacion: PoC E2 - datos academicos sinteticos
+      parameters:
+      - name: X-Correlacion-Id
+        in: header
+        required: false
+        description: Identificador de correlación de la consulta.
+        schema:
+          type: string
+          format: uuid
+      - name: asignaturaId
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/IdentificadorAcademico
+      - name: periodoId
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/IdentificadorAcademico
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/ConsultaContextoAcademico
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /estudiantes/{academicoId}/horarios:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar horario académico de estudiante
+      description: 'Consumidores autorizados: MS01. Devuelve intervalos institucionales del período y
+        fecha consultados. Sirven de insumo para disponibilidad: MS01 calcula los conflictos del propio
+        SGRA; una franja libre no equivale a disponibilidad garantizada.'
+      operationId: consultarHorarioInstitucionalEstudiante
+      x-microservicio: MS05
+      x-requisitos:
+      - RF07
+      - RF08
+      x-estado-implementacion: planificado
+      parameters:
+      - name: periodoId
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/IdentificadorAcademico
+      - $ref: ../components/parameters.yaml#/FechaDisponibilidad
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/HorarioAcademico
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /docentes/{academicoId}/horarios:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar horario académico de docente
+      description: 'Consumidores autorizados: MS01. Devuelve intervalos institucionales del período y
+        fecha consultados. Sirven de insumo para disponibilidad: MS01 calcula los conflictos del propio
+        SGRA; una franja libre no equivale a disponibilidad garantizada.'
+      operationId: consultarHorarioInstitucionalDocente
+      x-microservicio: MS05
+      x-requisitos:
+      - RF07
+      - RF08
+      x-estado-implementacion: planificado
+      parameters:
+      - name: periodoId
+        in: query
+        required: true
+        schema:
+          $ref: ../components/schemas.yaml#/IdentificadorAcademico
+      - $ref: ../components/parameters.yaml#/FechaDisponibilidad
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/HorarioAcademico
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /espacios-institucionales:
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar el catálogo institucional de espacios
+      description: 'Consumidores autorizados: MS02. Devuelve las referencias institucionales si el contrato
+        del SGA las proporciona. Si la capacidad no está disponible, informa la indisponibilidad; no inventa
+        un catálogo vacío.'
+      operationId: listarEspaciosInstitucionales
+      x-microservicio: MS05
+      x-requisitos:
+      - RF12
+      - RF13.2
+      x-estado-implementacion: planificado
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/RecursosInstitucionales
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+  /espacios-institucionales/{academicoId}/ocupacion:
+    parameters:
+    - name: academicoId
+      in: path
+      required: true
+      schema:
+        $ref: ../components/schemas.yaml#/IdentificadorAcademico
+    get:
+      tags:
+      - Integración académica
+      summary: Consultar ocupación institucional de un espacio
+      description: 'Consumidores autorizados: MS02. Exige información vigente para el día consultado.
+        Si la API institucional no ofrece este dato, informa la indisponibilidad. No sustituye el control
+        de reservas locales ni garantiza disponibilidad futura.'
+      operationId: consultarOcupacionInstitucional
+      x-microservicio: MS05
+      x-requisitos:
+      - RF12
+      x-estado-implementacion: planificado
+      parameters:
+      - $ref: ../components/parameters.yaml#/FechaDisponibilidad
+      responses:
+        '200':
+          description: Operación completada.
+          content:
+            application/json:
+              schema:
+                $ref: ../components/schemas.yaml#/OcupacionInstitucional
+        '400':
+          $ref: ../components/responses.yaml#/SolicitudInvalida
+        '401':
+          $ref: ../components/responses.yaml#/NoAutenticado
+        '403':
+          $ref: ../components/responses.yaml#/AccesoDenegado
+        '404':
+          $ref: ../components/responses.yaml#/RecursoNoEncontrado
+        '502':
+          $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+        '503':
+          $ref: ../components/responses.yaml#/ServicioNoDisponible
+components:
+  securitySchemes:
+    bearerAuth:
+      $ref: ../components/security-schemes.yaml#/bearerAuth

@@ -1,0 +1,3314 @@
+ProblemaHttp:
+  type: object
+  description: Error HTTP basado en RFC 9457.
+  required:
+  - type
+  - title
+  - status
+  - codigo
+  properties:
+    type:
+      type: string
+      format: uri-reference
+      example: about:blank
+    title:
+      type: string
+      example: Conflict
+    status:
+      type: integer
+      minimum: 400
+      maximum: 599
+      example: 409
+    detail:
+      type: string
+      example: La franja seleccionada no está disponible.
+    instance:
+      type: string
+      format: uri-reference
+      example: /api/v1/solicitudes/15
+    codigo:
+      type: string
+      example: HORARIO_NO_DISPONIBLE
+
+Identificador:
+  type: integer
+  format: int64
+  minimum: 1
+  description: Identificador de recurso propio del SGRA.
+  example: 15
+
+Fecha:
+  type: string
+  format: date
+  example: '2026-12-10'
+
+Instante:
+  type: string
+  format: date-time
+  example: '2026-12-10T14:00:00-05:00'
+
+HoraLocal:
+  type: string
+  pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$'
+  description: Hora local en formato HH:mm:ss.
+  example: '14:00:00'
+
+DuracionMinutos:
+  type: integer
+  minimum: 1
+  description: Duración positiva expresada en minutos.
+  example: 60
+
+MetadatosPaginacion:
+  type: object
+  required:
+    - page
+    - size
+    - totalElements
+    - totalPages
+  properties:
+    page:
+      type: integer
+      minimum: 0
+      example: 0
+
+    size:
+      type: integer
+      minimum: 1
+      maximum: 100
+      example: 20
+
+    totalElements:
+      type: integer
+      format: int64
+      minimum: 0
+      example: 45
+
+    totalPages:
+      type: integer
+      minimum: 0
+      example: 3
+
+EstadoRefuerzo:
+  type: string
+  description: Estado general del ciclo de vida del refuerzo.
+  enum:
+    - PENDIENTE
+    - EN_ESPERA_DE_ESPACIO
+    - ACEPTADA
+    - REPROGRAMADA
+    - CANCELADA
+    - REALIZADA
+    - RECHAZADA
+  example: PENDIENTE
+
+TipoSesion:
+  type: string
+  enum:
+    - INDIVIDUAL
+    - GRUPAL
+  example: GRUPAL
+
+ModalidadPreferida:
+  type: string
+  description: Preferencia declarada por el estudiante.
+  enum:
+    - PRESENCIAL
+    - VIRTUAL
+    - SIN_PREFERENCIA
+  example: PRESENCIAL
+
+ModalidadSesion:
+  type: string
+  description: Modalidad definitiva de una sesión programada.
+  enum:
+    - PRESENCIAL
+    - VIRTUAL
+  example: PRESENCIAL
+
+TipoEspacio:
+  type: string
+  enum:
+    - AULA
+    - LABORATORIO
+  example: LABORATORIO
+
+EstadoParticipacion:
+  type: string
+  description: Situación de la participación individual.
+  enum:
+    - ACTIVA
+    - RETIRADA
+  example: ACTIVA
+
+EstadoRespuestaReprogramacion:
+  type: string
+  description: >
+    Estado de la respuesta individual al horario
+    reprogramado vigente.
+  enum:
+    - PENDIENTE
+    - ACEPTA
+    - RECHAZA
+  example: PENDIENTE
+
+DecisionReprogramacion:
+  type: string
+  description: Respuesta que puede registrar el estudiante.
+  enum:
+    - ACEPTA
+    - RECHAZA
+  example: ACEPTA
+
+EstadoAsistencia:
+  type: string
+  enum:
+    - PRESENTE
+    - AUSENTE
+  example: PRESENTE
+
+FranjaHoraria:
+  type: object
+  required:
+    - fecha
+    - horaInicio
+    - horaFin
+  properties:
+    fecha:
+      $ref: '#/Fecha'
+    horaInicio:
+      $ref: '#/HoraLocal'
+    horaFin:
+      $ref: '#/HoraLocal'
+  description: >
+    Intervalo de disponibilidad. La hora final debe ser
+    posterior a la inicial. Su validez se comprueba
+    mediante las reglas del negocio.
+
+CrearSolicitudRefuerzo:
+  type: object
+  required:
+    - asignaturaId
+    - motivo
+    - tipoSesion
+    - horarioPreferencia
+  properties:
+    asignaturaId:
+      allOf:
+        - $ref: '#/IdentificadorAcademico'
+      description: >
+        Identificador de asignatura adaptado mediante
+        Integración Académica.
+
+    motivo:
+      type: string
+      minLength: 10
+      description: >
+        Motivo del refuerzo. Debe contener al menos
+        diez caracteres después de retirar los espacios
+        iniciales y finales.
+      example: Necesito reforzar los conceptos de concurrencia.
+
+    tipoSesion:
+      $ref: '#/TipoSesion'
+
+    modalidadPreferida:
+      allOf:
+        - $ref: '#/ModalidadPreferida'
+      default: SIN_PREFERENCIA
+
+    horarioPreferencia:
+      $ref: '#/FranjaHoraria'
+
+    participantesAdicionales:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+      description: >
+        Identificadores de estudiantes adicionales.
+        Para una solicitud grupal se exige al menos uno.
+        Deben pertenecer a la misma asignatura, curso
+        y paralelo del solicitante. No se admite incluir
+        al propio solicitante.
+
+  example:
+    asignaturaId: 15
+    motivo: Necesito reforzar los conceptos de concurrencia.
+    tipoSesion: GRUPAL
+    modalidadPreferida: PRESENCIAL
+    horarioPreferencia:
+      fecha: '2026-12-10'
+      horaInicio: '14:00:00'
+      horaFin: '16:00:00'
+    participantesAdicionales:
+      - 102
+      - 103
+
+SolicitudRefuerzo:
+  type: object
+  required:
+    - id
+    - solicitanteId
+    - asignaturaId
+    - docenteId
+    - motivo
+    - tipoSesion
+    - modalidadPreferida
+    - horarioPreferencia
+    - estado
+    - fechaSolicitud
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    solicitanteId:
+      $ref: '#/Identificador'
+
+    asignaturaId:
+      $ref: '#/IdentificadorAcademico'
+
+    archivoApoyo:
+      $ref: '#/ArchivoApoyoSolicitud'
+
+    docenteId:
+      $ref: '#/Identificador'
+
+    motivo:
+      type: string
+      minLength: 10
+
+    tipoSesion:
+      $ref: '#/TipoSesion'
+
+    modalidadPreferida:
+      $ref: '#/ModalidadPreferida'
+
+    horarioPreferencia:
+      $ref: '#/FranjaHoraria'
+
+    estado:
+      $ref: '#/EstadoRefuerzo'
+
+    fechaSolicitud:
+      $ref: '#/Instante'
+
+    participantesAdicionales:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+
+    estadoParticipacion:
+      allOf:
+        - $ref: '#/EstadoParticipacion'
+      description: >
+        Estado de participación del estudiante autenticado,
+        cuando corresponda a la consulta.
+
+  example:
+    id: 25
+    solicitanteId: 101
+    asignaturaId: 15
+    docenteId: 8
+    motivo: Necesito reforzar los conceptos de concurrencia.
+    tipoSesion: GRUPAL
+    modalidadPreferida: PRESENCIAL
+    horarioPreferencia:
+      fecha: '2026-12-10'
+      horaInicio: '14:00:00'
+      horaFin: '16:00:00'
+    estado: PENDIENTE
+    fechaSolicitud: '2026-12-05T09:00:00-05:00'
+    participantesAdicionales:
+      - 102
+      - 103
+    estadoParticipacion: ACTIVA
+
+PaginaSolicitudes:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/SolicitudRefuerzo'
+
+RechazarSolicitud:
+  type: object
+  properties:
+    motivo:
+      type: string
+      description: Motivo opcional del rechazo.
+      example: No dispongo de horarios compatibles.
+
+ProgramarSesion:
+  type: object
+  required:
+    - fecha
+    - horaInicio
+    - duracionMinutos
+    - modalidad
+  properties:
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    duracionMinutos:
+      $ref: '#/DuracionMinutos'
+
+    modalidad:
+      $ref: '#/ModalidadSesion'
+
+    tipoEspacio:
+      allOf:
+        - $ref: '#/TipoEspacio'
+      description: Obligatorio para sesiones presenciales.
+
+    enlaceVirtual:
+      type: string
+      format: uri
+      description: >
+        Enlace de acceso para sesiones virtuales,
+        cuando el docente lo haya registrado.
+
+  description: >
+    La programación requiere comprobar la disponibilidad
+    docente y las restricciones del negocio. Las sesiones
+    presenciales requieren un tipo de espacio y generan
+    una solicitud de reserva.
+
+  example:
+    fecha: '2026-12-10'
+    horaInicio: '14:00:00'
+    duracionMinutos: 60
+    modalidad: PRESENCIAL
+    tipoEspacio: LABORATORIO
+
+SesionRefuerzo:
+  type: object
+  required:
+    - id
+    - solicitudId
+    - asignaturaId
+    - docenteId
+    - fecha
+    - horaInicio
+    - duracionMinutos
+    - modalidad
+    - estado
+    - versionProgramacion
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    solicitudId:
+      $ref: '#/Identificador'
+
+    asignaturaId:
+      $ref: '#/IdentificadorAcademico'
+
+    docenteId:
+      $ref: '#/Identificador'
+
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    duracionMinutos:
+      $ref: '#/DuracionMinutos'
+
+    modalidad:
+      $ref: '#/ModalidadSesion'
+
+    estado:
+      $ref: '#/EstadoRefuerzo'
+
+    tipoEspacio:
+      $ref: '#/TipoEspacio'
+
+    espacioId:
+      allOf:
+        - $ref: '#/Identificador'
+      description: >
+        Se incorpora únicamente cuando existe
+        una asignación física válida.
+
+    enlaceVirtual:
+      type: string
+      format: uri
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+      description: Identifica la programación vigente.
+      example: 1
+
+  example:
+    id: 30
+    solicitudId: 25
+    asignaturaId: 15
+    docenteId: 8
+    fecha: '2026-12-10'
+    horaInicio: '14:00:00'
+    duracionMinutos: 60
+    modalidad: PRESENCIAL
+    estado: EN_ESPERA_DE_ESPACIO
+    tipoEspacio: LABORATORIO
+    versionProgramacion: 1
+
+ReprogramarSesion:
+  type: object
+  required:
+    - fecha
+    - horaInicio
+  properties:
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+  description: >
+    Propuesta de nuevo horario realizada por el docente.
+    Se conserva la solicitud original y se comprueba
+    la disponibilidad antes de confirmar el cambio.
+
+  example:
+    fecha: '2026-12-11'
+    horaInicio: '10:00:00'
+
+SolicitarReprogramacion:
+  type: object
+  properties:
+    horariosAlternativos:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/FranjaHoraria'
+
+  description: >
+    Propuesta de cambio de horario realizada por un
+    estudiante vinculado. Su registro no modifica
+    directamente la programación vigente.
+
+  example:
+    horariosAlternativos:
+      - fecha: '2026-12-11'
+        horaInicio: '10:00:00'
+        horaFin: '12:00:00'
+
+RespuestaReprogramacion:
+  type: object
+  required:
+    - versionProgramacion
+    - estado
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    estado:
+      $ref: '#/EstadoRespuestaReprogramacion'
+
+    fechaRespuesta:
+      $ref: '#/Instante'
+
+    motivo:
+      type: string
+      description: >
+        Información restringida al estudiante que
+        registra la respuesta y al docente asignado.
+
+  description: >
+    Respuesta individual correspondiente a una versión
+    específica de la programación. Una respuesta pendiente
+    no equivale a un rechazo.
+
+  example:
+    versionProgramacion: 2
+    estado: ACEPTA
+    fechaRespuesta: '2026-12-05T10:30:00-05:00'
+
+ParticipacionSesion:
+  type: object
+  required:
+    - estudianteId
+    - estado
+  properties:
+    estudianteId:
+      $ref: '#/Identificador'
+
+    estado:
+      $ref: '#/EstadoParticipacion'
+
+    fechaRetiro:
+      allOf:
+        - $ref: '#/Instante'
+      description: Se devuelve cuando existe un retiro registrado.
+
+    respuestaReprogramacion:
+      $ref: '#/RespuestaReprogramacion'
+
+  description: >
+    Situación individual del estudiante vinculada a una
+    sesión. Es independiente del estado general del refuerzo.
+
+  example:
+    estudianteId: 102
+    estado: ACTIVA
+    respuestaReprogramacion:
+      versionProgramacion: 2
+      estado: ACEPTA
+      fechaRespuesta: '2026-12-05T10:30:00-05:00'
+
+ResponderReprogramacion:
+  type: object
+  required:
+    - versionProgramacion
+    - decision
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+      description: Versión del horario al que responde el estudiante.
+
+    decision:
+      $ref: '#/DecisionReprogramacion'
+
+    motivo:
+      type: string
+      description: Motivo opcional de la respuesta.
+
+  description: >
+    La identidad del participante se obtiene de la
+    autenticación. No se permite responder en nombre
+    de otro estudiante ni a una programación sustituida.
+
+  example:
+    versionProgramacion: 2
+    decision: RECHAZA
+    motivo: Tengo clases durante el nuevo horario.
+
+SolicitudReprogramacion:
+  type: object
+  required:
+    - id
+    - sesionId
+    - estudianteId
+    - versionProgramacion
+    - horariosAlternativos
+    - fechaSolicitud
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    sesionId:
+      $ref: '#/Identificador'
+
+    estudianteId:
+      $ref: '#/Identificador'
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    horariosAlternativos:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/FranjaHoraria'
+
+    fechaSolicitud:
+      $ref: '#/Instante'
+
+  description: >
+    Registro de una solicitud de cambio de horario
+    realizada por un estudiante. Su existencia no implica
+    la modificación de la programación vigente.
+
+  example:
+    id: 45
+    sesionId: 30
+    estudianteId: 102
+    versionProgramacion: 1
+    horariosAlternativos:
+      - fecha: '2026-12-11'
+        horaInicio: '10:00:00'
+        horaFin: '12:00:00'
+    fechaSolicitud: '2026-12-05T11:00:00-05:00'
+
+PaginaSolicitudesReprogramacion:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/SolicitudReprogramacion'
+
+MarcaAsistencia:
+  type: object
+  required:
+    - estudianteId
+    - estado
+  properties:
+    estudianteId:
+      $ref: '#/Identificador'
+
+    estado:
+      $ref: '#/EstadoAsistencia'
+
+  example:
+    estudianteId: 102
+    estado: PRESENTE
+
+RegistrarAsistencia:
+  type: object
+  required:
+    - versionProgramacion
+    - participantes
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    participantes:
+      type: array
+      minItems: 1
+      items:
+        $ref: '#/MarcaAsistencia'
+
+  description: >
+    Registro de asistencia correspondiente a la programación
+    vigente, en estado ACEPTADA o REPROGRAMADA. Una sesión
+    presencial requiere un espacio confirmado.
+    No se admiten estudiantes duplicados, retirados
+    ni participantes que hayan rechazado una reprogramación.
+    En una sesión reprogramada solo se registra asistencia
+    de quienes aceptaron el horario vigente y permanecen activos.
+    Guardar la asistencia no realiza el cierre de la sesión.
+
+  example:
+    versionProgramacion: 2
+    participantes:
+      - estudianteId: 102
+        estado: PRESENTE
+      - estudianteId: 103
+        estado: AUSENTE
+
+RegistroAsistencia:
+  type: object
+  required:
+    - sesionId
+    - versionProgramacion
+    - participantes
+    - fechaRegistro
+    - registradoPor
+  properties:
+    sesionId:
+      $ref: '#/Identificador'
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    participantes:
+      type: array
+      items:
+        $ref: '#/MarcaAsistencia'
+
+    fechaRegistro:
+      $ref: '#/Instante'
+
+    registradoPor:
+      $ref: '#/Identificador'
+
+  example:
+    sesionId: 30
+    versionProgramacion: 2
+    participantes:
+      - estudianteId: 102
+        estado: PRESENTE
+      - estudianteId: 103
+        estado: AUSENTE
+    fechaRegistro: '2026-12-11T10:10:00-05:00'
+    registradoPor: 8
+
+CrearSolicitudRefuerzoMultipart:
+  type: object
+  required:
+    - solicitud
+  properties:
+    solicitud:
+      $ref: '#/CrearSolicitudRefuerzo'
+
+    archivoApoyo:
+      type: string
+      format: binary
+      description: >
+        Archivo opcional PDF, DOCX, XLSX, JPG o PNG.
+        Tamaño máximo de 10000000 bytes.
+        El servidor verifica el formato y tamaño efectivos.
+
+  description: >
+    Representación multipart de una solicitud de refuerzo
+    con archivo de apoyo opcional.
+
+ArchivoApoyoSolicitud:
+  type: object
+  required:
+    - id
+    - nombre
+    - tipoContenido
+    - tamanoBytes
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    nombre:
+      type: string
+      example: ejercicios-concurrencia.pdf
+
+    tipoContenido:
+      type: string
+      enum:
+        - application/pdf
+        - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+        - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+        - image/jpeg
+        - image/png
+
+    tamanoBytes:
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 10000000
+      example: 245760
+
+CargarRecursoSesion:
+  type: object
+  required:
+    - archivo
+  properties:
+    archivo:
+      type: string
+      format: binary
+
+    descripcion:
+      type: string
+      example: Ejercicios resueltos durante el refuerzo.
+
+  description: >
+    Archivo de apoyo asociado a una sesión.
+    Los formatos y límites de recursos académicos
+    se sujetan a la política de archivos del sistema.
+
+RecursoSesion:
+  type: object
+  required:
+    - id
+    - sesionId
+    - nombre
+    - tipoContenido
+    - tamanoBytes
+    - fechaPublicacion
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    sesionId:
+      $ref: '#/Identificador'
+
+    nombre:
+      type: string
+      example: ejercicios-resueltos.pdf
+
+    descripcion:
+      type: string
+      example: Material complementario de concurrencia.
+
+    tipoContenido:
+      type: string
+      example: application/pdf
+
+    tamanoBytes:
+      type: integer
+      format: int64
+      minimum: 1
+      example: 350000
+
+    fechaPublicacion:
+      $ref: '#/Instante'
+
+  description: >
+    Metadatos de un recurso académico asociado a una sesión.
+    Su consulta y descarga requieren autorización.
+    No expone rutas internas de almacenamiento ni credenciales.
+
+ObservacionIndividual:
+  type: object
+  required:
+    - estudianteId
+    - observacion
+  properties:
+    estudianteId:
+      $ref: '#/Identificador'
+
+    observacion:
+      type: string
+      minLength: 1
+
+    resultadoIndividual:
+      type: string
+
+  description: >
+    Información individual de acceso restringido.
+    No se incorpora a las respuestas públicas ni a
+    los historiales de otros estudiantes.
+
+CerrarSesion:
+  type: object
+  required:
+    - versionProgramacion
+    - temasTratados
+    - observaciones
+    - resultados
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    temasTratados:
+      type: array
+      minItems: 1
+      items:
+        type: string
+        minLength: 1
+
+    observaciones:
+      type: string
+      minLength: 1
+      description: Observaciones del docente de acceso autorizado.
+
+    resultados:
+      type: string
+      minLength: 1
+      description: Resultado general de la sesión.
+
+    recomendaciones:
+      type: array
+      items:
+        type: string
+        minLength: 1
+
+    actividadesSugeridas:
+      type: array
+      items:
+        type: string
+        minLength: 1
+
+    observacionesIndividuales:
+      type: array
+      items:
+        $ref: '#/ObservacionIndividual'
+
+    recursosIds:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+      description: >
+        Referencias a recursos previamente asociados
+        a la sesión y cuya publicación ha sido autorizada.
+
+  description: >
+    Registro de cierre realizado por el docente asignado.
+    Solo procede en estado ACEPTADA o REPROGRAMADA,
+    con participantes activos y, cuando corresponda,
+    al menos una aceptación vigente de un participante activo.
+    Una sesión presencial requiere un espacio confirmado.
+    El servicio valida la pertenencia de los recursos
+    y los permisos sobre las observaciones individuales.
+
+  example:
+    versionProgramacion: 2
+    temasTratados:
+      - Concurrencia
+      - Exclusión mutua
+    observaciones: Se reforzaron los conceptos mediante ejercicios.
+    resultados: Los participantes resolvieron los ejercicios propuestos.
+    recomendaciones:
+      - Revisar los mecanismos de sincronización.
+    actividadesSugeridas:
+      - Implementar un ejemplo de exclusión mutua.
+    recursosIds:
+      - 71
+
+ResultadoCierreSesion:
+  type: object
+  required:
+    - sesionId
+    - estado
+    - fechaCierre
+  properties:
+    sesionId:
+      $ref: '#/Identificador'
+
+    estado:
+      type: string
+      enum:
+        - REALIZADA
+
+    fechaCierre:
+      $ref: '#/Instante'
+
+  example:
+    sesionId: 30
+    estado: REALIZADA
+    fechaCierre: '2026-12-11T11:05:00-05:00'
+
+HistorialSesion:
+  type: object
+  required:
+    - sesion
+    - asignaturaNombre
+    - docenteNombre
+    - fechaCierre
+    - temasTratados
+    - recomendaciones
+    - actividadesSugeridas
+    - recursos
+  properties:
+    sesion:
+      $ref: '#/SesionRefuerzo'
+
+    asignaturaNombre:
+      type: string
+      example: Sistemas Distribuidos
+
+    docenteNombre:
+      type: string
+      example: Docente de demostración
+
+    fechaCierre:
+      $ref: '#/Instante'
+
+    temasTratados:
+      type: array
+      items:
+        type: string
+
+    recomendaciones:
+      type: array
+      items:
+        type: string
+
+    actividadesSugeridas:
+      type: array
+      items:
+        type: string
+
+    recursos:
+      type: array
+      items:
+        $ref: '#/RecursoSesion'
+
+  description: >
+    Historial de sesiones realizadas y autorizadas para
+    el estudiante autenticado. Solo contiene información
+    académica publicada y recursos de la sesión.
+    No expone observaciones privadas ni resultados
+    individuales de otros estudiantes.
+
+PaginaHistorialSesiones:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/HistorialSesion'
+TotalesPorEstado:
+  type: object
+  required:
+    - estado
+    - cantidad
+  properties:
+    estado:
+      $ref: '#/EstadoRefuerzo'
+
+    cantidad:
+      type: integer
+      format: int64
+      minimum: 0
+
+  example:
+    estado: REALIZADA
+    cantidad: 12
+
+RegistroSeguimiento:
+  type: object
+  required:
+    - solicitudId
+    - asignaturaId
+    - docenteId
+    - estado
+    - tipoSesion
+    - totalParticipantes
+  properties:
+    solicitudId:
+      $ref: '#/Identificador'
+
+    sesionId:
+      $ref: '#/Identificador'
+
+    asignaturaId:
+      $ref: '#/IdentificadorAcademico'
+
+    asignaturaNombre:
+      type: string
+
+    docenteId:
+      $ref: '#/Identificador'
+
+    docenteNombre:
+      type: string
+
+    periodoId:
+      $ref: '#/IdentificadorAcademico'
+
+    estado:
+      $ref: '#/EstadoRefuerzo'
+
+    tipoSesion:
+      $ref: '#/TipoSesion'
+
+    modalidad:
+      $ref: '#/ModalidadSesion'
+
+    fechaSesion:
+      $ref: '#/Fecha'
+
+    totalParticipantes:
+      type: integer
+      minimum: 0
+
+    totalPresentes:
+      type: integer
+      minimum: 0
+
+    totalAusentes:
+      type: integer
+      minimum: 0
+
+    totalRetirados:
+      type: integer
+      minimum: 0
+
+  description: >
+    Registro de seguimiento correspondiente al ámbito
+    académico autorizado del coordinador.
+    Los valores de asistencia se incluyen cuando
+    existe un registro correspondiente.
+
+PaginaSeguimiento:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/RegistroSeguimiento'
+
+ResumenSeguimiento:
+  type: object
+  required:
+    - totalSolicitudes
+    - totalSesiones
+    - totalesPorEstado
+    - fechaGeneracion
+  properties:
+    totalSolicitudes:
+      type: integer
+      format: int64
+      minimum: 0
+
+    totalSesiones:
+      type: integer
+      format: int64
+      minimum: 0
+
+    totalesPorEstado:
+      type: array
+      items:
+        $ref: '#/TotalesPorEstado'
+
+    fechaGeneracion:
+      $ref: '#/Instante'
+
+  description: >
+    Resumen calculado sobre los registros que satisfacen
+    los filtros aplicados y pertenecen al ámbito autorizado.
+    Los resultados no dependen únicamente de la página
+    consultada.
+
+  example:
+    totalSolicitudes: 20
+    totalSesiones: 16
+    totalesPorEstado:
+      - estado: REALIZADA
+        cantidad: 12
+      - estado: ACEPTADA
+        cantidad: 4
+      - estado: PENDIENTE
+        cantidad: 4
+    fechaGeneracion: '2026-12-12T09:00:00-05:00'
+
+FormatoReporte:
+  type: string
+  enum:
+    - PDF
+    - XLSX
+  example: PDF
+
+ActualizarParametroRefuerzo:
+  type: object
+  required:
+    - nombre
+    - activo
+  properties:
+    nombre:
+      type: string
+      minLength: 1
+      description: Nombre visible del parámetro.
+
+    activo:
+      type: boolean
+
+  description: >
+    Actualiza el nombre visible y la disponibilidad
+    de un parámetro existente. El servicio rechaza
+    nombres vacíos o duplicados y conserva las
+    referencias de los registros históricos.
+
+  example:
+    nombre: Refuerzo grupal
+    activo: true
+
+ConfiguracionTipoSesion:
+  allOf:
+    - $ref: '#/ActualizarParametroRefuerzo'
+    - type: object
+      required:
+        - codigo
+      properties:
+        codigo:
+          $ref: '#/TipoSesion'
+
+  example:
+    codigo: GRUPAL
+    nombre: Refuerzo grupal
+    activo: true
+
+ConfiguracionModalidadSesion:
+  allOf:
+    - $ref: '#/ActualizarParametroRefuerzo'
+    - type: object
+      required:
+        - codigo
+      properties:
+        codigo:
+          $ref: '#/ModalidadSesion'
+
+  example:
+    codigo: PRESENCIAL
+    nombre: Atención presencial
+    activo: true
+
+EstadoReserva:
+  type: string
+  description: >
+    Estado de la reserva física, independiente del
+    estado general del refuerzo académico. CONFIRMADA
+    corresponde a una asignación válida según EVT03;
+    no se utiliza ASIGNADA como valor del contrato.
+  enum:
+    - PENDIENTE
+    - CONFIRMADA
+    - RECHAZADA
+    - LIBERADA
+  example: PENDIENTE
+
+EspacioFisico:
+  type: object
+  required:
+    - id
+    - nombre
+    - tipoEspacio
+    - capacidad
+    - activo
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    nombre:
+      type: string
+      example: Laboratorio de Software 02
+
+    tipoEspacio:
+      $ref: '#/TipoEspacio'
+
+    capacidad:
+      type: integer
+      minimum: 1
+      example: 30
+
+    activo:
+      type: boolean
+      example: true
+
+    ubicacion:
+      type: string
+      example: Bloque académico A
+
+  description: >
+    Representación de consulta de un espacio físico.
+    Los datos institucionales se obtienen mediante
+    Integración Académica cuando el contrato del SGA
+    permite su consulta.
+
+EspacioDisponible:
+  allOf:
+    - $ref: '#/EspacioFisico'
+    - type: object
+      required:
+        - disponible
+      properties:
+        disponible:
+          type: boolean
+          example: true
+
+  description: >
+    Resultado de disponibilidad para un intervalo
+    determinado. Una consulta favorable no constituye
+    una reserva ni garantiza una asignación posterior.
+
+PaginaEspacios:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/EspacioFisico'
+
+PaginaEspaciosDisponibles:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/EspacioDisponible'
+
+ReservaEspacio:
+  type: object
+  required:
+    - solicitudReservaId
+    - reservaId
+    - sesionId
+    - versionProgramacion
+    - tipoEspacio
+    - fecha
+    - horaInicio
+    - duracionMinutos
+    - cupoRequerido
+    - estado
+    - fechaSolicitud
+  properties:
+    solicitudReservaId:
+      type: string
+      format: uuid
+      description: >
+        Identificador de la solicitud de reserva, incluso antes de
+        existir una asignación efectiva. Corresponde a CMD01 y EVT03.
+
+    reservaId:
+      type: integer
+      format: int64
+      minimum: 1
+      nullable: true
+      description: >
+        Identificador de la reserva efectiva. Se incluye con null
+        cuando todavía no existe; no se sustituye por un ID ficticio
+        ni por solicitudReservaId. Se conserva como referencia
+        histórica después de liberar una reserva que sí existió.
+
+    sesionId:
+      $ref: '#/Identificador'
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    revisionReserva:
+      type: integer
+      minimum: 1
+      readOnly: true
+      description: >
+        Revisión del resultado de MS02 por solicitudReservaId.
+        No sustituye versionProgramacion ni se compara entre
+        solicitudes distintas. Permite reconocer resultados sucesivos.
+        Se omite si MS02 todavía no ha registrado un resultado;
+        no se inventa una revisión para una solicitud en tránsito.
+
+    tipoEspacio:
+      $ref: '#/TipoEspacio'
+
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    duracionMinutos:
+      $ref: '#/DuracionMinutos'
+
+    cupoRequerido:
+      type: integer
+      minimum: 1
+
+    estado:
+      $ref: '#/EstadoReserva'
+
+    espacioAsignado:
+      $ref: '#/EspacioFisico'
+
+    fechaSolicitud:
+      $ref: '#/Instante'
+
+    fechaResolucion:
+      $ref: '#/Instante'
+
+    gestorResponsableId:
+      $ref: '#/Identificador'
+
+    motivoRechazo:
+      type: string
+
+  description: >
+    Consulta de la solicitud de reserva y de su asignación efectiva,
+    si existe, asociada a una sesión y versión de programación.
+    PENDIENTE no implica que exista reservaId. CONFIRMADA requiere
+    reservaId no nulo y espacioAsignado válido. RECHAZADA no equivale
+    a rechazar el refuerzo. LIBERADA puede resultar de invalidar una
+    solicitud todavía sin asignación o de liberar una reserva efectiva.
+    espacioAsignado solo se incluye como vigente en CONFIRMADA.
+    Las transiciones y la coherencia de estos campos se validan en MS02.
+    No representa la envoltura de mensajería ni el registro de Outbox.
+
+  example:
+    solicitudReservaId: 7126a20c-ff28-4295-ad91-dd216c9b5f9d
+    reservaId: null
+    sesionId: 30
+    versionProgramacion: 2
+    revisionReserva: 1
+    tipoEspacio: LABORATORIO
+    fecha: '2026-12-11'
+    horaInicio: '10:00:00'
+    duracionMinutos: 60
+    cupoRequerido: 3
+    estado: PENDIENTE
+    fechaSolicitud: '2026-12-05T11:30:00-05:00'
+
+PaginaReservas:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/ReservaEspacio'
+
+AsignarEspacio:
+  type: object
+  required:
+    - espacioId
+    - versionProgramacion
+  properties:
+    espacioId:
+      $ref: '#/Identificador'
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+  description: >
+    Asignación realizada por un gestor autorizado.
+    Resuelve una solicitud de reserva pendiente y genera
+    una reserva CONFIRMADA; no cambia directamente el refuerzo.
+    El servicio comprueba la jurisdicción, el tipo,
+    la capacidad y la disponibilidad durante todo
+    el intervalo de la reserva. La programación
+    debe corresponder a la versión vigente.
+
+  example:
+    espacioId: 12
+    versionProgramacion: 2
+
+RechazarReserva:
+  type: object
+  required:
+    - versionProgramacion
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    motivo:
+      type: string
+      example: No existen espacios disponibles en ese intervalo.
+
+  description: >
+    Rechazo de una solicitud de reserva por el gestor autorizado.
+    No exige que ya exista una reserva efectiva.
+    No implica cancelar ni rechazar el refuerzo académico.
+
+  example:
+    versionProgramacion: 2
+    motivo: No existen espacios disponibles en ese intervalo.
+
+ReasignarEspacio:
+  type: object
+  required:
+    - versionProgramacion
+  properties:
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    nuevoEspacioId:
+      allOf:
+        - $ref: '#/Identificador'
+      description: >
+        Nuevo espacio válido. Puede omitirse cuando
+        no existe un reemplazo inmediato.
+
+    motivo:
+      type: string
+      example: Mantenimiento imprevisto del laboratorio.
+
+  description: >
+    Reasignación de una reserva sin modificar el horario
+    de la sesión. Si se indica un nuevo espacio, debe
+    cumplir las condiciones de disponibilidad, capacidad,
+    tipo y jurisdicción.
+
+    Si no se indica un reemplazo, se libera la asignación
+    afectada y se comunica el resultado a Refuerzos
+    para conservar la sesión en espera de espacio.
+
+  example:
+    versionProgramacion: 2
+    nuevoEspacioId: 14
+    motivo: Mantenimiento imprevisto del laboratorio.
+
+CancelarRefuerzoPorGestor:
+  type: object
+  required:
+    - confirmacion
+    - versionProgramacion
+  properties:
+    confirmacion:
+      type: boolean
+      enum:
+        - true
+
+    versionProgramacion:
+      type: integer
+      minimum: 1
+
+    motivo:
+      type: string
+
+  description: >
+    Solicitud de cancelación completa del refuerzo
+    realizada por un gestor autorizado. La decisión
+    sobre el estado del refuerzo corresponde a MS01.
+    MS02 libera la reserva después de la cancelación
+    confirmada, conforme a la coordinación entre servicios.
+
+  example:
+    confirmacion: true
+    versionProgramacion: 2
+    motivo: El espacio no puede utilizarse por una emergencia.
+
+ConfiguracionTipoEspacio:
+  allOf:
+    - $ref: '#/ActualizarParametroRefuerzo'
+    - type: object
+      required:
+        - codigo
+      properties:
+        codigo:
+          $ref: '#/TipoEspacio'
+
+  example:
+    codigo: LABORATORIO
+    nombre: Laboratorio académico
+    activo: true
+
+AsignarJurisdiccionGestor:
+  type: object
+  required:
+    - gestorId
+    - tiposEspacio
+    - espaciosIds
+  properties:
+    gestorId:
+      $ref: '#/Identificador'
+
+    tiposEspacio:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/TipoEspacio'
+
+    espaciosIds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+
+  description: >
+    Define los espacios y tipos de espacio cuya gestión
+    se autoriza a una cuenta local con el rol correspondiente.
+    El servicio valida la existencia de la cuenta y
+    la compatibilidad de los espacios asignados.
+
+  example:
+    gestorId: 21
+    tiposEspacio:
+      - LABORATORIO
+    espaciosIds:
+      - 12
+      - 14
+
+JurisdiccionGestor:
+  allOf:
+    - $ref: '#/AsignarJurisdiccionGestor'
+    - type: object
+      required:
+        - id
+        - activo
+      properties:
+        id:
+          $ref: '#/Identificador'
+
+        activo:
+          type: boolean
+
+  example:
+    id: 80
+    gestorId: 21
+    tiposEspacio:
+      - LABORATORIO
+    espaciosIds:
+      - 12
+      - 14
+    activo: true
+
+PaginaJurisdicciones:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/JurisdiccionGestor'
+
+CredencialesInicioSesion:
+  type: object
+  required:
+    - usuario
+    - contrasena
+  properties:
+    usuario:
+      type: string
+      example: estudiante.demo
+
+    contrasena:
+      type: string
+      format: password
+      writeOnly: true
+
+TokenAcceso:
+  type: object
+  required:
+    - accessToken
+    - tokenType
+    - expiresIn
+  properties:
+    accessToken:
+      type: string
+      description: Token JWT firmado.
+
+    tokenType:
+      type: string
+      enum:
+        - Bearer
+
+    expiresIn:
+      type: integer
+      description: Vigencia del token expresada en segundos.
+      example: 900
+
+RenovarToken:
+  type: object
+  required:
+    - refreshToken
+  properties:
+    refreshToken:
+      type: string
+      writeOnly: true
+      description: Token de renovación vigente.
+
+  description: >
+    Modelo planificado para la renovación de tokens
+    administrada por MS03. No corresponde a una
+    funcionalidad implementada en la prueba de concepto.
+
+TokensSesion:
+  allOf:
+    - $ref: '#/TokenAcceso'
+    - type: object
+      required:
+        - refreshToken
+      properties:
+        refreshToken:
+          type: string
+          description: Token de renovación emitido o rotado.
+
+  description: >
+    Respuesta planificada para el mecanismo definitivo
+    de autenticación y renovación. Los tokens de
+    renovación serán revocables y rotatorios.
+
+CodigoRol:
+  type: string
+  enum:
+    - ESTUDIANTE
+    - DOCENTE
+    - COORDINADOR_ACADEMICO
+    - GESTOR_ESPACIOS
+    - ADMINISTRADOR
+  example: ESTUDIANTE
+
+Permiso:
+  type: object
+  required:
+    - id
+    - codigo
+    - nombre
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    codigo:
+      type: string
+      minLength: 1
+      example: REFUERZOS_CONSULTAR
+
+    nombre:
+      type: string
+      example: Consultar refuerzos autorizados
+
+    descripcion:
+      type: string
+
+Rol:
+  type: object
+  required:
+    - id
+    - codigo
+    - nombre
+    - permisos
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    codigo:
+      $ref: '#/CodigoRol'
+
+    nombre:
+      type: string
+      example: Estudiante
+
+    permisos:
+      type: array
+      items:
+        $ref: '#/Permiso'
+
+CrearCuenta:
+  type: object
+  required:
+    - usuario
+    - nombres
+    - apellidos
+    - correo
+    - contrasena
+    - rolesIds
+  properties:
+    usuario:
+      type: string
+      minLength: 1
+      example: estudiante.demo
+
+    nombres:
+      type: string
+      minLength: 1
+      example: Estudiante
+
+    apellidos:
+      type: string
+      minLength: 1
+      example: Demostracion
+
+    correo:
+      type: string
+      format: email
+      example: estudiante@example.com
+
+    contrasena:
+      type: string
+      format: password
+      minLength: 1
+      writeOnly: true
+
+    rolesIds:
+      type: array
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+
+    personaAcademicaId:
+      allOf:
+        - $ref: '#/IdentificadorAcademico'
+      description: >
+        Referencia institucional adaptada mediante MS05
+        cuando la cuenta requiere vinculación académica.
+
+  description: >
+    Creación administrativa de una cuenta local del SGRA.
+    El servicio valida los campos obligatorios, la unicidad
+    de los identificadores correspondientes y la existencia
+    de los roles asignados.
+
+ActualizarCuenta:
+  type: object
+  minProperties: 1
+  properties:
+    nombres:
+      type: string
+      minLength: 1
+
+    apellidos:
+      type: string
+      minLength: 1
+
+    correo:
+      type: string
+      format: email
+
+    personaAcademicaId:
+      $ref: '#/IdentificadorAcademico'
+
+  description: >
+    Actualización de datos locales de una cuenta.
+    No modifica los datos institucionales cuya fuente
+    de autoridad corresponde al SGA.
+
+Cuenta:
+  type: object
+  required:
+    - id
+    - usuario
+    - nombres
+    - apellidos
+    - correo
+    - activo
+    - roles
+    - fechaCreacion
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    usuario:
+      type: string
+
+    nombres:
+      type: string
+
+    apellidos:
+      type: string
+
+    correo:
+      type: string
+      format: email
+
+    activo:
+      type: boolean
+
+    roles:
+      type: array
+      items:
+        $ref: '#/Rol'
+
+    personaAcademicaId:
+      $ref: '#/IdentificadorAcademico'
+
+    fechaCreacion:
+      $ref: '#/Instante'
+
+  description: >
+    Representación administrativa de una cuenta local.
+    No contiene contraseñas, hashes ni tokens de sesión.
+
+  example:
+    id: 101
+    usuario: estudiante.demo
+    nombres: Estudiante
+    apellidos: Demostracion
+    correo: estudiante@example.com
+    activo: true
+    roles:
+      - id: 1
+        codigo: ESTUDIANTE
+        nombre: Estudiante
+        permisos:
+          - id: 10
+            codigo: REFUERZOS_CONSULTAR
+            nombre: Consultar refuerzos autorizados
+    personaAcademicaId: 501
+    fechaCreacion: '2026-12-05T09:00:00-05:00'
+
+PaginaCuentas:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Cuenta'
+
+CambiarEstadoCuenta:
+  type: object
+  required:
+    - activo
+  properties:
+    activo:
+      type: boolean
+      example: false
+
+  description: >
+    Activa o desactiva una cuenta local.
+    No elimina registros históricos ni de auditoría.
+
+ActualizarRolesCuenta:
+  type: object
+  required:
+    - rolesIds
+  properties:
+    rolesIds:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+
+  description: >
+    Conjunto de roles que se asignarán a una cuenta.
+    El servicio valida las autorizaciones y registra
+    las asignaciones o revocaciones correspondientes.
+
+  example:
+    rolesIds:
+      - 1
+      - 2
+
+ActualizarPermisosRol:
+  type: object
+  required:
+    - permisosIds
+  properties:
+    permisosIds:
+      type: array
+      uniqueItems: true
+      items:
+        $ref: '#/Identificador'
+
+  description: >
+    Actualización del conjunto de permisos asociados
+    a un rol existente. Las modificaciones requieren
+    autorización administrativa y registro de auditoría.
+
+  example:
+    permisosIds:
+      - 10
+      - 11
+      - 12
+
+PaginaRoles:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Rol'
+
+PaginaPermisos:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Permiso'
+
+CodigoMicroservicio:
+  type: string
+  enum:
+    - MS01
+    - MS02
+    - MS03
+    - MS04
+    - MS05
+
+ResultadoAccionAuditada:
+  type: string
+  enum:
+    - EXITOSA
+    - RECHAZADA
+    - FALLIDA
+  example: EXITOSA
+
+RegistroAuditoria:
+  type: object
+  required:
+    - id
+    - microservicio
+    - actor
+    - accion
+    - fecha
+    - resultado
+  properties:
+    id:
+      type: string
+      description: >
+        Identificador del registro en el servicio
+        que conserva la auditoría.
+      example: '1250'
+
+    microservicio:
+      $ref: '#/CodigoMicroservicio'
+
+    actor:
+      type: string
+      description: >
+        Identidad del usuario o componente que
+        ejecutó la acción.
+      example: '101'
+
+    accion:
+      type: string
+      example: REGISTRAR_SOLICITUD
+
+    recurso:
+      type: string
+      example: SOLICITUD_REFUERZO
+
+    recursoId:
+      type: string
+      example: '25'
+
+    fecha:
+      $ref: '#/Instante'
+
+    resultado:
+      $ref: '#/ResultadoAccionAuditada'
+
+    correlacionId:
+      type: string
+      description: Identificador de correlación entre servicios.
+
+    detalle:
+      type: string
+      description: >
+        Información no sensible sobre el resultado.
+        No contiene credenciales ni secretos.
+
+  description: >
+    Registro de consulta administrativa procedente
+    del microservicio propietario de la acción.
+    Su identidad se distingue mediante el servicio
+    de origen y el identificador del registro.
+    No admite modificación ni eliminación mediante
+    las funciones de la aplicación.
+
+  example:
+    id: '1250'
+    microservicio: MS01
+    actor: '101'
+    accion: REGISTRAR_SOLICITUD
+    recurso: SOLICITUD_REFUERZO
+    recursoId: '25'
+    fecha: '2026-12-05T09:00:00-05:00'
+    resultado: EXITOSA
+
+PaginaAuditoria:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/RegistroAuditoria'
+
+ResumenAuditoria:
+  type: object
+  required:
+    - totalAcciones
+    - accionesExitosas
+    - accionesRechazadas
+    - accionesFallidas
+    - fechaGeneracion
+  properties:
+    totalAcciones:
+      type: integer
+      format: int64
+      minimum: 0
+
+    accionesExitosas:
+      type: integer
+      format: int64
+      minimum: 0
+
+    accionesRechazadas:
+      type: integer
+      format: int64
+      minimum: 0
+
+    accionesFallidas:
+      type: integer
+      format: int64
+      minimum: 0
+
+    fechaGeneracion:
+      $ref: '#/Instante'
+
+  description: >
+    Totales calculados sobre los registros de auditoría
+    que satisfacen los filtros autorizados.
+
+  example:
+    totalAcciones: 50
+    accionesExitosas: 45
+    accionesRechazadas: 3
+    accionesFallidas: 2
+    fechaGeneracion: '2026-12-05T17:00:00-05:00'
+
+EstadoOperacionAdministrativa:
+  type: string
+  enum:
+    - PENDIENTE
+    - EN_EJECUCION
+    - COMPLETADA
+    - FALLIDA
+  example: PENDIENTE
+
+OrigenRespaldo:
+  type: string
+  enum:
+    - MANUAL
+    - PROGRAMADO
+
+FrecuenciaRespaldo:
+  type: string
+  enum:
+    - DIARIA
+    - SEMANAL
+    - MENSUAL
+
+SolicitarRespaldo:
+  type: object
+  properties:
+    descripcion:
+      type: string
+      example: Respaldo previo a una actualización.
+
+  description: >
+    Solicitud administrativa de ejecución de un respaldo
+    del SGRA. MS03 autoriza y coordina la operación;
+    la infraestructura realiza su ejecución.
+
+Respaldo:
+  type: object
+  required:
+    - id
+    - origen
+    - estado
+    - fechaSolicitud
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    origen:
+      $ref: '#/OrigenRespaldo'
+
+    estado:
+      $ref: '#/EstadoOperacionAdministrativa'
+
+    descripcion:
+      type: string
+
+    solicitadoPor:
+      $ref: '#/Identificador'
+
+    fechaSolicitud:
+      $ref: '#/Instante'
+
+    fechaInicio:
+      $ref: '#/Instante'
+
+    fechaFinalizacion:
+      $ref: '#/Instante'
+
+    tamanoBytes:
+      type: integer
+      format: int64
+      minimum: 0
+
+    detalleResultado:
+      type: string
+      description: Resultado sin datos sensibles.
+
+    disponibleParaDescarga:
+      type: boolean
+
+  description: >
+    Registro de seguimiento de un respaldo.
+    No expone credenciales administrativas,
+    rutas internas ni secretos de infraestructura.
+
+  example:
+    id: 91
+    origen: MANUAL
+    estado: COMPLETADA
+    solicitadoPor: 5
+    fechaSolicitud: '2026-12-05T08:00:00-05:00'
+    fechaInicio: '2026-12-05T08:00:05-05:00'
+    fechaFinalizacion: '2026-12-05T08:02:30-05:00'
+    tamanoBytes: 12500000
+    disponibleParaDescarga: true
+
+PaginaRespaldos:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Respaldo'
+
+ConfigurarProgramacionRespaldo:
+  type: object
+  required:
+    - frecuencia
+    - horaInicio
+    - zonaHoraria
+    - fechaInicio
+    - activo
+  properties:
+    frecuencia:
+      $ref: '#/FrecuenciaRespaldo'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    zonaHoraria:
+      type: string
+      description: Zona horaria de la programación.
+      example: America/Guayaquil
+
+    fechaInicio:
+      $ref: '#/Fecha'
+
+    activo:
+      type: boolean
+
+  description: >
+    Configuración de ejecución periódica de respaldos.
+    La fecha inicial establece la referencia para
+    calcular las ejecuciones posteriores.
+
+  example:
+    frecuencia: DIARIA
+    horaInicio: '02:00:00'
+    zonaHoraria: America/Guayaquil
+    fechaInicio: '2026-12-06'
+    activo: true
+
+ProgramacionRespaldo:
+  allOf:
+    - $ref: '#/ConfigurarProgramacionRespaldo'
+    - type: object
+      required:
+        - id
+      properties:
+        id:
+          $ref: '#/Identificador'
+
+        proximaEjecucion:
+          $ref: '#/Instante'
+
+SolicitarRestauracion:
+  type: object
+  required:
+    - respaldoId
+    - confirmacion
+  properties:
+    respaldoId:
+      $ref: '#/Identificador'
+
+    confirmacion:
+      type: boolean
+      enum:
+        - true
+
+    motivo:
+      type: string
+
+  description: >
+    Solicitud de restauración de un respaldo seleccionado.
+    Requiere autorización administrativa y confirmación
+    explícita. La infraestructura verifica la validez
+    del respaldo antes de realizar la restauración.
+
+  example:
+    respaldoId: 91
+    confirmacion: true
+    motivo: Recuperación autorizada de información.
+
+Restauracion:
+  type: object
+  required:
+    - id
+    - respaldoId
+    - estado
+    - solicitadoPor
+    - fechaSolicitud
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    respaldoId:
+      $ref: '#/Identificador'
+
+    estado:
+      $ref: '#/EstadoOperacionAdministrativa'
+
+    solicitadoPor:
+      $ref: '#/Identificador'
+
+    fechaSolicitud:
+      $ref: '#/Instante'
+
+    fechaInicio:
+      $ref: '#/Instante'
+
+    fechaFinalizacion:
+      $ref: '#/Instante'
+
+    detalleResultado:
+      type: string
+      description: Resultado de la restauración sin secretos.
+
+PaginaRestauraciones:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Restauracion'
+
+CargarLogoInstitucional:
+  type: object
+  required:
+    - logo
+  properties:
+    logo:
+      type: string
+      format: binary
+      description: >
+        Imagen PNG o JPG de hasta 2000000 bytes.
+        El servidor verifica el formato y tamaño
+        efectivos antes de sustituir el logo vigente.
+
+  description: >
+    Solicitud multipart de carga o sustitución del
+    logo institucional. Un archivo inválido no modifica
+    la configuración anterior.
+
+LogoInstitucional:
+  type: object
+  required:
+    - id
+    - nombre
+    - tipoContenido
+    - tamanoBytes
+    - fechaActualizacion
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    nombre:
+      type: string
+      example: logo-institucional.png
+
+    tipoContenido:
+      type: string
+      enum:
+        - image/png
+        - image/jpeg
+
+    tamanoBytes:
+      type: integer
+      minimum: 1
+      maximum: 2000000
+      example: 125000
+
+    fechaActualizacion:
+      $ref: '#/Instante'
+
+  description: >
+    Metadatos del logo institucional vigente.
+    La imagen se recupera mediante una operación
+    autorizada sin exponer rutas internas.
+
+ConfiguracionIdentidadVisual:
+  type: object
+  required:
+    - logoConfigurado
+  properties:
+    logoConfigurado:
+      type: boolean
+
+    logo:
+      $ref: '#/LogoInstitucional'
+
+  description: >
+    Configuración de identidad visual utilizada por
+    los componentes responsables de generar reportes
+    y notificaciones. Permite representar la ausencia
+    de un logo personalizado.
+
+  example:
+    logoConfigurado: true
+    logo:
+      id: 95
+      nombre: logo-institucional.png
+      tipoContenido: image/png
+      tamanoBytes: 125000
+      fechaActualizacion: '2026-12-05T09:30:00-05:00'
+
+EstadoNotificacion:
+  type: string
+  enum:
+    - PENDIENTE
+    - EN_PROCESAMIENTO
+    - PENDIENTE_REINTENTO
+    - ENVIADA
+  description: >
+    Estado del procesamiento de un aviso.
+    ENVIADA indica aceptación del envío por el
+    proveedor SMTP, no confirma su lectura.
+  example: PENDIENTE_REINTENTO
+
+Notificacion:
+  type: object
+  required:
+    - id
+    - eventoId
+    - tipoEvento
+    - servicioOrigen
+    - destinatarioId
+    - estado
+    - fechaEvento
+    - fechaRegistro
+    - numeroIntentos
+  properties:
+    id:
+      $ref: '#/Identificador'
+
+    eventoId:
+      type: string
+      minLength: 1
+      description: Identificador del evento de negocio.
+
+    tipoEvento:
+      type: string
+      minLength: 1
+      description: Tipo definido en el contrato de mensajería.
+
+    servicioOrigen:
+      $ref: '#/CodigoMicroservicio'
+
+    solicitudId:
+      $ref: '#/Identificador'
+
+    sesionId:
+      $ref: '#/Identificador'
+
+    reservaId:
+      $ref: '#/Identificador'
+
+    solicitudReservaId:
+      type: string
+      format: uuid
+      description: >
+        Referencia para avisos de reserva, incluso si aún no existe
+        una reserva efectiva. Se omite en eventos de otros dominios.
+
+    destinatarioId:
+      $ref: '#/Identificador'
+
+    estado:
+      $ref: '#/EstadoNotificacion'
+
+    fechaEvento:
+      $ref: '#/Instante'
+
+    fechaRegistro:
+      $ref: '#/Instante'
+
+    fechaUltimoIntento:
+      $ref: '#/Instante'
+
+    fechaEnvio:
+      $ref: '#/Instante'
+
+    proximoReintento:
+      $ref: '#/Instante'
+
+    numeroIntentos:
+      type: integer
+      minimum: 0
+
+    codigoUltimoError:
+      type: string
+      description: Código de error sin información sensible.
+
+  description: >
+    Registro de procesamiento de una notificación
+    correspondiente a un destinatario autorizado.
+    Se conserva un registro lógico por evento y
+    destinatario. Un fallo de envío no modifica
+    el estado del refuerzo ni de la reserva.
+
+PaginaNotificaciones:
+  allOf:
+    - $ref: '#/MetadatosPaginacion'
+    - type: object
+      required:
+        - content
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/Notificacion'
+
+ResultadoIntentoEnvio:
+  type: string
+  enum:
+    - EXITOSO
+    - FALLIDO
+    - INCIERTO
+
+IntentoEnvioNotificacion:
+  type: object
+  required:
+    - numeroIntento
+    - fecha
+    - resultado
+  properties:
+    numeroIntento:
+      type: integer
+      minimum: 1
+
+    fecha:
+      $ref: '#/Instante'
+
+    resultado:
+      $ref: '#/ResultadoIntentoEnvio'
+
+    codigoError:
+      type: string
+
+    detalle:
+      type: string
+      description: >
+        Información técnica depurada.
+        No contiene secretos ni el contenido privado
+        de las notificaciones.
+
+  example:
+    numeroIntento: 1
+    fecha: '2026-12-05T10:30:00-05:00'
+    resultado: FALLIDO
+    codigoError: SMTP_NO_DISPONIBLE
+
+HistorialEnvioNotificacion:
+  type: object
+  required:
+    - notificacionId
+    - intentos
+  properties:
+    notificacionId:
+      $ref: '#/Identificador'
+
+    intentos:
+      type: array
+      items:
+        $ref: '#/IntentoEnvioNotificacion'
+
+ConfigurarCorreoSalida:
+  type: object
+  required:
+    - correoRemitente
+    - puertoSmtp
+    - seguridadTransporte
+  properties:
+    correoRemitente:
+      type: string
+      format: email
+      description: Cuenta Gmail autorizada para los envíos.
+      example: sgra.demo@example.com
+
+    nombreRemitente:
+      type: string
+      minLength: 1
+      example: SGRA
+
+    puertoSmtp:
+      type: integer
+      enum:
+        - 465
+        - 587
+      example: 587
+
+    seguridadTransporte:
+      type: string
+      enum:
+        - TLS
+        - STARTTLS
+      example: STARTTLS
+
+    contrasenaAplicacion:
+      type: string
+      format: password
+      minLength: 1
+      writeOnly: true
+      description: >
+        Credencial de aplicación del proveedor Gmail.
+        Es obligatoria al establecer una configuración
+        inicial sin credenciales almacenadas.
+
+        Si se omite en una actualización, solo puede
+        conservarse la credencial existente cuando
+        corresponde a la misma cuenta.
+
+  description: >
+    Configuración administrativa del correo de salida.
+    El servidor SMTP corresponde al proveedor Gmail.
+    El servicio valida la combinación de puerto y
+    seguridad de transporte y almacena la credencial
+    mediante cifrado autenticado AES-256-GCM.
+
+ConfiguracionCorreoSalida:
+  type: object
+  required:
+    - correoRemitente
+    - servidorSmtp
+    - puertoSmtp
+    - seguridadTransporte
+    - credencialConfigurada
+    - fechaActualizacion
+  properties:
+    correoRemitente:
+      type: string
+      format: email
+
+    nombreRemitente:
+      type: string
+
+    servidorSmtp:
+      type: string
+      example: smtp.gmail.com
+
+    puertoSmtp:
+      type: integer
+      enum:
+        - 465
+        - 587
+
+    seguridadTransporte:
+      type: string
+      enum:
+        - TLS
+        - STARTTLS
+
+    credencialConfigurada:
+      type: boolean
+      description: Indica si existe una credencial almacenada.
+
+    fechaActualizacion:
+      $ref: '#/Instante'
+
+  description: >
+    Representación de consulta de la configuración SMTP.
+    No incluye la contraseña de aplicación, su valor
+    cifrado ni la clave utilizada para protegerla.
+
+  example:
+    correoRemitente: sgra.demo@example.com
+    nombreRemitente: SGRA
+    servidorSmtp: smtp.gmail.com
+    puertoSmtp: 587
+    seguridadTransporte: STARTTLS
+    credencialConfigurada: true
+    fechaActualizacion: '2026-12-05T09:00:00-05:00'
+
+ResultadoPruebaCorreo:
+  type: object
+  required:
+    - exitoso
+    - fechaPrueba
+    - mensaje
+  properties:
+    exitoso:
+      type: boolean
+
+    fechaPrueba:
+      $ref: '#/Instante'
+
+    mensaje:
+      type: string
+      description: Resultado de la comprobación sin secretos.
+
+    codigoError:
+      type: string
+
+  description: >
+    Resultado de una prueba autorizada de conexión
+    y autenticación con el proveedor SMTP.
+    No acredita la entrega de un correo a un destinatario.
+
+  example:
+    exitoso: true
+    fechaPrueba: '2026-12-05T09:05:00-05:00'
+    mensaje: Conexión y autenticación SMTP correctas.
+
+IdentificadorAcademico:
+  type: integer
+  format: int64
+  minimum: 1
+  description: >
+    Identificador académico adaptado al contrato del SGRA.
+    Su representación no impone el tipo de identificador
+    utilizado por el SGA externo.
+  example: 15
+
+PeriodoAcademico:
+  type: object
+  required:
+    - id
+    - nombre
+    - vigente
+  properties:
+    id:
+      $ref: '#/IdentificadorAcademico'
+
+    nombre:
+      type: string
+      example: Segundo período académico 2026
+
+    vigente:
+      type: boolean
+      example: true
+
+    fechaInicio:
+      $ref: '#/Fecha'
+
+    fechaFin:
+      $ref: '#/Fecha'
+
+  description: >
+    Referencia de consulta de un período académico
+    cuya información institucional procede del SGA.
+
+AsignaturaAcademica:
+  type: object
+  required:
+    - id
+    - nombre
+  properties:
+    id:
+      $ref: '#/IdentificadorAcademico'
+
+    nombre:
+      type: string
+      example: Sistemas Distribuidos
+
+    codigo:
+      type: string
+      example: ISR-701
+
+  description: >
+    Representación adaptada de una asignatura.
+    No permite modificar su registro institucional.
+
+  example:
+    id: 15
+    nombre: Sistemas Distribuidos
+    codigo: ISR-701
+
+PersonaAcademica:
+  type: object
+  required:
+    - id
+    - nombres
+    - apellidos
+  properties:
+    id:
+      $ref: '#/IdentificadorAcademico'
+
+    nombres:
+      type: string
+
+    apellidos:
+      type: string
+
+  description: >
+    Referencia institucional de una persona.
+    No representa una cuenta local del SGRA
+    ni contiene credenciales de autenticación.
+
+  example:
+    id: 501
+    nombres: Estudiante
+    apellidos: Demostracion
+
+ContextoAsignatura:
+  type: object
+  required:
+    - asignatura
+    - periodo
+    - curso
+    - paralelo
+  properties:
+    asignatura:
+      $ref: '#/AsignaturaAcademica'
+
+    periodo:
+      $ref: '#/PeriodoAcademico'
+
+    curso:
+      type: string
+      example: '7'
+
+    paralelo:
+      type: string
+      example: B
+
+  description: >
+    Contexto académico que permite distinguir
+    una asignatura según el período, curso
+    y paralelo correspondiente.
+
+MatriculaAcademica:
+  type: object
+  required:
+    - estudianteId
+    - contexto
+    - vigente
+  properties:
+    estudianteId:
+      $ref: '#/IdentificadorAcademico'
+
+    contexto:
+      $ref: '#/ContextoAsignatura'
+
+    vigente:
+      type: boolean
+
+  description: >
+    Información institucional utilizada para comprobar
+    la vinculación de un estudiante con una asignatura
+    del período académico correspondiente.
+
+AsignacionDocente:
+  type: object
+  required:
+    - docente
+    - contexto
+    - vigente
+  properties:
+    docente:
+      $ref: '#/PersonaAcademica'
+
+    contexto:
+      $ref: '#/ContextoAsignatura'
+
+    vigente:
+      type: boolean
+
+  description: >
+    Relación institucional entre un docente y una
+    asignatura de un curso, paralelo y período.
+
+ContextoAcademicoEstudiante:
+  type: object
+  required:
+    - matricula
+  properties:
+    matricula:
+      $ref: '#/MatriculaAcademica'
+
+    asignacionDocente:
+      $ref: '#/AsignacionDocente'
+
+  description: >
+    Información académica requerida por MS01 para
+    comprobar la matrícula y la asignación docente.
+
+    La ausencia de una asignación docente no permite
+    confirmar el registro de una solicitud de refuerzo.
+    La decisión de negocio corresponde a MS01.
+
+IntervaloAcademico:
+  type: object
+  required:
+    - fecha
+    - horaInicio
+    - horaFin
+  properties:
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    horaFin:
+      $ref: '#/HoraLocal'
+
+    asignaturaId:
+      $ref: '#/IdentificadorAcademico'
+
+  description: >
+    Intervalo académico institucional adaptado
+    para una fecha concreta. No representa una
+    reserva de refuerzo ni garantiza disponibilidad.
+
+    La hora final debe ser posterior a la inicial.
+
+  example:
+    fecha: '2026-12-10'
+    horaInicio: '08:00:00'
+    horaFin: '10:00:00'
+    asignaturaId: 15
+
+HorarioAcademico:
+  type: object
+  required:
+    - personaAcademicaId
+    - periodoId
+    - fechaDesde
+    - fechaHasta
+    - intervalos
+  properties:
+    personaAcademicaId:
+      $ref: '#/IdentificadorAcademico'
+
+    periodoId:
+      $ref: '#/IdentificadorAcademico'
+
+    fechaDesde:
+      $ref: '#/Fecha'
+
+    fechaHasta:
+      $ref: '#/Fecha'
+
+    intervalos:
+      type: array
+      items:
+        $ref: '#/IntervaloAcademico'
+
+  description: >
+    Información horaria institucional obtenida
+    para una persona y un período determinado.
+
+    Su disponibilidad depende de la cobertura
+    del contrato del SGA. MS01 conserva la
+    responsabilidad de validar la programación
+    y los solapamientos de sus propios refuerzos.
+
+EspacioInstitucional:
+  type: object
+  required:
+    - id
+    - nombre
+    - tipoEspacio
+    - capacidad
+    - activo
+  properties:
+    id:
+      $ref: '#/IdentificadorAcademico'
+
+    nombre:
+      type: string
+      example: Laboratorio de Software 02
+
+    tipoEspacio:
+      $ref: '#/TipoEspacio'
+
+    capacidad:
+      type: integer
+      minimum: 1
+      example: 30
+
+    activo:
+      type: boolean
+
+    ubicacion:
+      type: string
+
+  description: >
+    Referencia institucional de un espacio físico.
+    Modelo previsto cuya disponibilidad depende
+    de la cobertura del contrato del SGA.
+
+IntervaloOcupacionInstitucional:
+  type: object
+  required:
+    - fecha
+    - horaInicio
+    - horaFin
+  properties:
+    fecha:
+      $ref: '#/Fecha'
+
+    horaInicio:
+      $ref: '#/HoraLocal'
+
+    horaFin:
+      $ref: '#/HoraLocal'
+
+  description: >
+    Intervalo de ocupación institucional de un
+    espacio físico. No representa una reserva
+    administrada por el SGRA.
+
+OcupacionInstitucional:
+  type: object
+  required:
+    - espacioInstitucionalId
+    - fechaDesde
+    - fechaHasta
+    - intervalosOcupados
+    - fechaConsulta
+  properties:
+    espacioInstitucionalId:
+      $ref: '#/IdentificadorAcademico'
+
+    fechaDesde:
+      $ref: '#/Fecha'
+
+    fechaHasta:
+      $ref: '#/Fecha'
+
+    intervalosOcupados:
+      type: array
+      items:
+        $ref: '#/IntervaloOcupacionInstitucional'
+
+    fechaConsulta:
+      $ref: '#/Instante'
+
+  description: >
+    Resultado previsto de una consulta satisfactoria
+    de ocupación institucional.
+
+    Si no es posible comprobar la ocupación requerida,
+    el servicio debe comunicar el fallo correspondiente.
+    No debe devolver una lista vacía para representar
+    información desconocida o no disponible.
+
+    MS02 conserva la responsabilidad de comprobar
+    sus propias reservas antes de asignar un espacio.
+
+OrigenDatosAcademicos:
+  type: string
+  enum:
+    - SGA
+    - CACHE
+  example: SGA
+
+MetadatosConsultaAcademica:
+  type: object
+  required:
+    - origen
+    - fechaObtencion
+  properties:
+    origen:
+      $ref: '#/OrigenDatosAcademicos'
+
+    fechaObtencion:
+      $ref: '#/Instante'
+
+    fechaExpiracion:
+      $ref: '#/Instante'
+
+  description: >
+    Procedencia y referencia temporal de los datos
+    obtenidos mediante Integración Académica.
+
+    La información procedente de cache solo puede
+    utilizarse conforme a las políticas de vigencia
+    establecidas para cada tipo de consulta.
+
+    Las operaciones críticas requieren comprobar
+    los datos vigentes en la fuente institucional.
+
+ConsultaContextoAcademico:
+  type: object
+  required:
+    - datos
+    - metadatos
+  properties:
+    datos:
+      $ref: '#/ContextoAcademicoEstudiante'
+
+    metadatos:
+      $ref: '#/MetadatosConsultaAcademica'
+
+RecursosSesion:
+  type: array
+  items:
+    $ref: '#/RecursoSesion'
+TiposSesion:
+  type: array
+  items:
+    $ref: '#/ConfiguracionTipoSesion'
+ModalidadesSesion:
+  type: array
+  items:
+    $ref: '#/ConfiguracionModalidadSesion'
+TiposEspacioConfigurados:
+  type: array
+  items:
+    $ref: '#/ConfiguracionTipoEspacio'
+PeriodosAcademicos:
+  type: array
+  items:
+    $ref: '#/PeriodoAcademico'
+RecursosInstitucionales:
+  type: array
+  items:
+    $ref: '#/EspacioInstitucional'
+MatriculasAcademicas:
+  type: array
+  items:
+    $ref: '#/MatriculaAcademica'
+CorreoCuenta:
+  type: object
+  required:
+  - correo
+  properties:
+    correo:
+      type: string
+      format: email
+      example: estudiante@example.com
+DetalleSolicitudRefuerzo:
+  type: object
+  required:
+  - solicitud
+  properties:
+    solicitud:
+      $ref: '#/SolicitudRefuerzo'
+    sesion:
+      allOf:
+      - $ref: '#/SesionRefuerzo'
+      description: Presente únicamente si existe una sesión programada.
+    participacionPropia:
+      allOf:
+      - $ref: '#/ParticipacionSesion'
+      readOnly: true
+      description: >
+        Proyección planificada. Solo se incluye para el estudiante autenticado
+        vinculado a la sesión, incluso si su participación está retirada.
+        Contiene únicamente su propia participación y, si el horario vigente
+        fue reprogramado y requiere respuesta, su estado de respuesta para
+        esa versión (PENDIENTE si aún no respondió). Esta vista no incluye
+        motivos privados ni respuestas individuales ajenas.
+    confirmacionPendiente:
+      type: boolean
+      readOnly: true
+      description: >
+        Proyección planificada. Se incluye junto con participacionPropia.
+        Es true si el horario reprogramado vigente requiere respuestas,
+        ningún participante activo tiene una aceptación válida para esa
+        versión y al menos un participante no retirado sigue sin responder.
+        Es false si no se requieren respuestas, si algún participante activo
+        acepta, si todos los no retirados rechazan o si todos se retiran.
+        Se excluyen las respuestas de versiones anteriores y el silencio no
+        equivale a rechazo. Es independiente del espacio físico confirmado
+        que necesita una sesión presencial para ejecutarse.
+  example:
+    solicitud:
+      id: 25
+      solicitanteId: 101
+      asignaturaId: 15
+      docenteId: 8
+      motivo: Necesito reforzar los conceptos de concurrencia.
+      tipoSesion: GRUPAL
+      modalidadPreferida: PRESENCIAL
+      horarioPreferencia:
+        fecha: '2026-12-10'
+        horaInicio: '14:00:00'
+        horaFin: '16:00:00'
+      estado: EN_ESPERA_DE_ESPACIO
+      fechaSolicitud: '2026-12-05T09:00:00-05:00'
+    sesion:
+      id: 30
+      solicitudId: 25
+      asignaturaId: 15
+      docenteId: 8
+      fecha: '2026-12-11'
+      horaInicio: '10:00:00'
+      duracionMinutos: 60
+      modalidad: PRESENCIAL
+      estado: EN_ESPERA_DE_ESPACIO
+      tipoEspacio: LABORATORIO
+      versionProgramacion: 2
+    participacionPropia:
+      estudianteId: 101
+      estado: ACTIVA
+      respuestaReprogramacion:
+        versionProgramacion: 2
+        estado: PENDIENTE
+    confirmacionPendiente: true
+OpcionesAcademicasSolicitud:
+  type: array
+  items:
+    $ref: '#/ContextoAcademicoEstudiante'
+VersionConsultaProgramacion:
+  type: integer
+  minimum: 1
+  example: 2
+
+ActualizarCredencialCuenta:
+  type: object
+  required: [contrasena]
+  properties:
+    contrasena:
+      type: string
+      format: password
+      minLength: 1
+      writeOnly: true
+  additionalProperties: false
+  example:
+    contrasena: SOLO-EJEMPLO-NO-UTILIZAR
+
+ConsultaAsistenciaSesion:
+  type: object
+  description: >
+    Vista del docente asignado. Incluye las respuestas individuales y,
+    si se registraron, su fecha y motivo para la versión vigente,
+    aunque aún no existan marcas de asistencia.
+  required: [sesionId, versionProgramacion, participantes, marcas]
+  properties:
+    sesionId:
+      $ref: '#/Identificador'
+    versionProgramacion:
+      $ref: '#/VersionConsultaProgramacion'
+    participantes:
+      type: array
+      items:
+        $ref: '#/ParticipacionSesion'
+    marcas:
+      type: array
+      description: Marcas de la versión vigente; una lista vacía indica que aún no se han registrado.
+      items:
+        $ref: '#/MarcaAsistencia'
+  example:
+    sesionId: 30
+    versionProgramacion: 2
+    participantes:
+      - estudianteId: 102
+        estado: ACTIVA
+        respuestaReprogramacion:
+          versionProgramacion: 2
+          estado: ACEPTA
+          fechaRespuesta: '2026-12-05T10:30:00-05:00'
+    marcas: []

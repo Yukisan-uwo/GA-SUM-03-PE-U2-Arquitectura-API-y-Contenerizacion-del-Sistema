@@ -1,0 +1,158 @@
+name: sgra-e2
+
+services:
+
+  postgres:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: sgra_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Configurar .env}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust"
+
+      DB_REFUERZOS_PASSWORD: ${DB_REFUERZOS_PASSWORD:?Configurar .env}
+      DB_ESPACIOS_PASSWORD: ${DB_ESPACIOS_PASSWORD:?Configurar .env}
+      DB_IDENTIDAD_PASSWORD: ${DB_IDENTIDAD_PASSWORD:?Configurar .env}
+      DB_NOTIFICACIONES_PASSWORD: ${DB_NOTIFICACIONES_PASSWORD:?Configurar .env}
+      DB_INTEGRACION_PASSWORD: ${DB_INTEGRACION_PASSWORD:?Configurar .env}
+
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+      - ./docker/postgres/01-init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+
+    networks:
+      - sgra-datos
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sgra_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 20s
+
+  rabbitmq:
+    image: rabbitmq:4.4.1
+    hostname: rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: sgra_broker
+      RABBITMQ_DEFAULT_PASS: ${SGRA_RABBITMQ_PASSWORD:?Configurar .env}
+      RABBITMQ_DEFAULT_VHOST: sgra
+
+    volumes:
+      - datos-rabbitmq:/var/lib/rabbitmq
+
+    networks:
+      - sgra-mensajes
+
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_port_listener 5672"]
+      interval: 20s
+      timeout: 15s
+      retries: 10
+      start_period: 30s
+
+  servicio-academico:
+    build:
+      context: ./src/servicio-academico
+    image: sgra/servicio-academico:e2-base
+
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_PORT: "8082"
+      SPRING_PROFILES_ACTIVE: poc
+      DB_INTEGRACION_PASSWORD: ${DB_INTEGRACION_PASSWORD:?Configurar .env}
+      SGRA_INTERNO_JWT_SECRET: ${SGRA_INTERNO_JWT_SECRET:?Configurar .env}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    networks:
+      - sgra-interna
+      - sgra-datos
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  servicio-refuerzos:
+    build:
+      context: ./src/servicio-refuerzos
+    image: sgra/servicio-refuerzos:e2-base
+
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_PORT: "8081"
+      SGRA_ACADEMICO_URL: "http://servicio-academico:8082"
+      SPRING_PROFILES_ACTIVE: poc
+      DB_REFUERZOS_PASSWORD: ${DB_REFUERZOS_PASSWORD:?Configurar .env}
+      SGRA_JWT_SECRET: ${SGRA_JWT_SECRET:?Configurar .env}
+      SGRA_INTERNO_JWT_SECRET: ${SGRA_INTERNO_JWT_SECRET:?Configurar .env}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+      servicio-academico:
+        condition: service_healthy
+
+    networks:
+      - sgra-interna
+      - sgra-datos
+      - sgra-mensajes
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api-gateway:
+    build:
+      context: ./gateway
+    image: sgra/api-gateway:e2
+
+    environment:
+      SERVER_ADDRESS: "0.0.0.0"
+      SERVER_PORT: "8080"
+      SGRA_REFUERZOS_URL: "http://servicio-refuerzos:8081"
+      SGRA_JWT_SECRET: ${SGRA_JWT_SECRET:?Configurar .env}
+      SGRA_DEMO_PASSWORD: ${SGRA_DEMO_PASSWORD:?Configurar .env}
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    depends_on:
+      servicio-refuerzos:
+        condition: service_healthy
+
+    networks:
+      - sgra-interna
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  sgra-interna:
+    driver: bridge
+
+  sgra-datos:
+    driver: bridge
+    internal: true
+
+  sgra-mensajes:
+    driver: bridge
+    internal: true
+
+volumes:
+  datos-postgres:
+  datos-rabbitmq:

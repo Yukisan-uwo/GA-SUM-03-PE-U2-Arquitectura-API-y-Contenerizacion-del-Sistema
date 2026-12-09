@@ -1,0 +1,179 @@
+/notificaciones:
+  get:
+    tags:
+    - Notificaciones
+    summary: Consultar avisos y estados de envío
+    description: Cada destinatario consulta solo sus avisos. Los motivos individuales solo son visibles
+      al autor y al docente destinatarios autorizados; no se devuelven direcciones de otros destinatarios.
+    operationId: listarNotificaciones
+    x-microservicio: MS04
+    x-requisitos:
+    - RF14
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroEstadoNotificacion
+    - $ref: ../components/parameters.yaml#/FiltroEvento
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaNotificaciones
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/notificaciones/{id}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Notificaciones
+    summary: Consultar un aviso propio
+    description: Solo el destinatario autorizado. El resultado de envío no acredita lectura; el motivo
+      individual mantiene acceso restringido.
+    operationId: consultarNotificacion
+    x-microservicio: MS04
+    x-requisitos:
+    - RF14
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Notificacion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/notificaciones/{id}/intentos-envio:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Notificaciones
+    summary: Consultar seguimiento del envío
+    description: Solo administración con permiso operativo de correo. Devuelve resultado técnico sin contenido
+      privado, secretos ni detalles sensibles del proveedor.
+    operationId: consultarIntentosEnvio
+    x-microservicio: MS04
+    x-requisitos:
+    - RF14
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/HistorialEnvioNotificacion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/correo-salida:
+  get:
+    tags:
+    - Notificaciones
+    summary: Consultar la configuración SMTP
+    description: Solo administración autorizada. No devuelve contraseña, token ni clave de cifrado.
+    operationId: consultarCorreoSalida
+    x-microservicio: MS04
+    x-requisitos:
+    - RF13.5
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConfiguracionCorreoSalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  put:
+    tags:
+    - Notificaciones
+    summary: Registrar o actualizar la configuración SMTP
+    description: Solo administración. Validar parámetros de Gmail y conservar la contraseña cifrada. En
+      primera configuración o cambio de cuenta se exige su credencial; para la misma cuenta, omitirla
+      conserva la existente. La respuesta no devuelve secretos.
+    operationId: configurarCorreoSalida
+    x-microservicio: MS04
+    x-requisitos:
+    - RF13.5
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ConfigurarCorreoSalida
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConfiguracionCorreoSalida
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/correo-salida/pruebas-conexion:
+  post:
+    tags:
+    - Notificaciones
+    summary: Probar la configuración SMTP vigente
+    description: Solo administración. La prueba contrasta la conexión configurada con Gmail y devuelve
+      un diagnóstico sin secretos. No crea un aviso de dominio ni envía correo a terceros.
+    operationId: probarConexionCorreoSalida
+    x-microservicio: MS04
+    x-requisitos:
+    - RF13.5
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ResultadoPruebaCorreo
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible

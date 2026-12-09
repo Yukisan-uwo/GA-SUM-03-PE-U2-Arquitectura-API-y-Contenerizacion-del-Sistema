@@ -1,0 +1,116 @@
+
+package com.sgra.gateway;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+public class RateLimitFilter extends OncePerRequestFilter {
+
+    private static final long VENTANA_SEGUNDOS = 60;
+    private final Map<String, Ventana> solicitudes = new HashMap<>();
+
+    private record Ventana(long vence, int cantidad) {}
+
+    private synchronized long comprobar(String clave, int limite) {
+
+        long ahora = System.currentTimeMillis() / 1000;
+
+        solicitudes.entrySet().removeIf(
+                entrada -> entrada.getValue().vence() <= ahora);
+
+        Ventana actual = solicitudes.get(clave);
+
+        if (actual == null) {
+            solicitudes.put(clave,
+                    new Ventana(ahora + VENTANA_SEGUNDOS, 1));
+            return 0;
+        }
+
+        if (actual.cantidad() >= limite) {
+            return Math.max(1, actual.vence() - ahora);
+        }
+
+        solicitudes.put(clave,
+                new Ventana(actual.vence(), actual.cantidad() + 1));
+
+        return 0;
+    }
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            FilterChain chain)
+            throws ServletException, IOException {
+
+        String ruta = request.getRequestURI();
+        String metodo = request.getMethod();
+
+        Authentication auth =
+                SecurityContextHolder.getContext()
+                        .getAuthentication();
+
+        long espera = 0;
+
+        boolean consulta =
+                "GET".equals(metodo)
+                && (ruta.startsWith("/api/v1/demo/asignaturas/")
+                || ruta.equals("/api/v1/solicitudes")
+                || ruta.startsWith("/api/v1/solicitudes/"));
+
+        boolean registro =
+                "POST".equals(metodo)
+                && ruta.equals("/api/v1/solicitudes");
+
+        if ("POST".equals(metodo)
+                && "/api/v1/sesiones".equals(ruta)) {
+
+            espera = comprobar(
+                    "login:" + request.getRemoteAddr(), 5);
+
+        } else if ((consulta || registro)
+                && auth instanceof JwtAuthenticationToken
+                && auth.isAuthenticated()) {
+
+            espera = comprobar(
+                    "usuario:" + auth.getName(), 60);
+        }
+
+        if (espera > 0) {
+
+            response.setStatus(429);
+            response.setHeader(
+                    "Retry-After", String.valueOf(espera));
+
+            response.setContentType(
+                    "application/problem+json");
+
+            response.setCharacterEncoding("UTF-8");
+
+            response.getWriter().write("""
+                {
+                  "type":"about:blank",
+                  "title":"Too Many Requests",
+                  "status":429,
+                  "detail":"Limite de solicitudes alcanzado",
+                  "codigo":"LIMITE_SOLICITUDES"
+                }
+                """);
+
+            return;
+        }
+
+        chain.doFilter(request, response);
+    }
+}

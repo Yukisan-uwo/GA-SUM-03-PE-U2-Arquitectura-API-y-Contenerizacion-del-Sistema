@@ -1,0 +1,898 @@
+/sesiones:
+  post:
+    tags:
+      - Identidad
+    summary: Iniciar sesión
+    description: >
+      Valida las credenciales de demostración y emite
+      un token JWT con una vigencia de 900 segundos.
+      En E2 la emisión se realiza provisionalmente
+      en el API Gateway.
+
+    operationId: iniciarSesion
+    x-microservicio: MS03
+    x-requisitos:
+      - RF13.1
+    x-estado-implementacion: implementado
+    x-componente-implementacion: api-gateway
+
+    security: []
+
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/CredencialesInicioSesion'
+          example:
+            usuario: estudiante.demo
+            contrasena: CONTRASENA_CONFIGURADA
+
+    responses:
+      '200':
+        description: Autenticación correcta.
+        headers:
+          Cache-Control:
+            schema:
+              type: string
+              example: no-store
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/TokenAcceso'
+            example:
+              accessToken: TOKEN_JWT_OMITIDO
+              tokenType: Bearer
+              expiresIn: 900
+
+      '400':
+        description: Cuerpo ausente, JSON inválido o campos obligatorios ausentes.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+            example:
+              type: about:blank
+              title: Bad Request
+              status: 400
+              detail: Los campos usuario y contrasena son obligatorios
+              codigo: SOLICITUD_INVALIDA
+
+      '401':
+        description: Credenciales incorrectas.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+            example:
+              type: about:blank
+              title: Credenciales invalidas
+              status: 401
+              detail: No se pudo iniciar sesion
+              codigo: CREDENCIALES_INVALIDAS
+
+      '429':
+        description: Límite de solicitudes alcanzado.
+        headers:
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 1
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+
+/cuentas:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar cuentas locales
+    description: Solo administración con permiso de consulta de cuentas. No devuelve credenciales.
+    operationId: listarCuentas
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroActivo
+    - $ref: ../components/parameters.yaml#/FiltroRol
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaCuentas
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+  post:
+    tags:
+    - Identidad
+    summary: Crear y vincular una cuenta
+    description: Solo administración. Valida identificadores duplicados y, si existe referencia institucional,
+      verifica identidad mediante MS05 antes de vincularla. La contraseña de entrada no se devuelve ni
+      se audita.
+    operationId: crearCuenta
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CrearCuenta
+    responses:
+      '201':
+        description: Cuenta creada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Cuenta
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/cuentas/{id}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Identidad
+    summary: Consultar una cuenta local
+    description: Solo administración autorizada. No devuelve contraseñas ni hashes.
+    operationId: consultarCuenta
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Cuenta
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  patch:
+    tags:
+    - Identidad
+    summary: Actualizar una cuenta local
+    description: Solo administración. Si se cambia la vinculación institucional, verifica la identidad
+      en MS05 y rechaza duplicados. La credencial se gestiona mediante su recurso específico.
+    operationId: actualizarCuenta
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ActualizarCuenta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Cuenta
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/cuentas/{id}/estado:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  put:
+    tags:
+    - Identidad
+    summary: Activar o desactivar una cuenta
+    description: Solo administración con permiso de gestión de cuentas. Conserva la identidad y los registros
+      históricos.
+    operationId: cambiarEstadoCuenta
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CambiarEstadoCuenta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Cuenta
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/cuentas/{id}/roles:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  put:
+    tags:
+    - Identidad
+    summary: Asignar o revocar roles de una cuenta
+    description: Solo administración autorizada para los roles solicitados. La colección representa el
+      conjunto final de roles; la respuesta no incluye credenciales.
+    operationId: actualizarRolesCuenta
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ActualizarRolesCuenta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Cuenta
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/roles:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar roles locales
+    description: Solo administración con permiso de consulta de roles.
+    operationId: listarRoles
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaRoles
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+/permisos:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar permisos locales
+    description: Solo administración con permiso de consulta de permisos.
+    operationId: listarPermisos
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaPermisos
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+/roles/{id}/permisos:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  put:
+    tags:
+    - Identidad
+    summary: Asignar o revocar permisos de un rol
+    description: Solo administración autorizada para el rol y los permisos solicitados. La colección representa
+      el conjunto final; no se modifican los permisos de otros roles.
+    operationId: actualizarPermisosRol
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.1
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ActualizarPermisosRol
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Rol
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/auditoria:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar auditoría consolidada
+    description: Solo administración autorizada. Consolida registros leídos de cada propietario mediante
+      contratos internos, sin acceso a bases ajenas. Ante un origen necesario indisponible devuelve un
+      error y no resultados definitivos parciales.
+    operationId: listarAuditoriaConsolidada
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.3
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroUsuario
+    - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+    - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    - $ref: ../components/parameters.yaml#/FiltroMicroservicio
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaAuditoria
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/auditoria/exportaciones:
+  get:
+    tags:
+    - Identidad
+    summary: Exportar un reporte de auditoría
+    description: Solo administración autorizada. Aplica los mismos criterios que la consulta consolidada;
+      identifica el alcance y no incluye credenciales.
+    operationId: exportarAuditoriaConsolidada
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.3
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/FiltroUsuario
+    - $ref: ../components/parameters.yaml#/FiltroAccionAuditoria
+    - $ref: ../components/parameters.yaml#/FiltroResultadoAuditoria
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    - $ref: ../components/parameters.yaml#/FiltroMicroservicio
+    - $ref: ../components/parameters.yaml#/FormatoExportacion
+    responses:
+      '200':
+        $ref: ../components/responses.yaml#/DescargaReporte
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/respaldos:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar historial de respaldos
+    description: Solo administración autorizada. Incluye el estado y el resultado, no rutas locales ni
+      credenciales.
+    operationId: listarRespaldos
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroEstadoOperacionAdministrativa
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaRespaldos
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+  post:
+    tags:
+    - Identidad
+    summary: Solicitar un respaldo manual
+    description: Solo administración. MS03 registra el trabajo autorizado y coordina su ejecución con
+      infraestructura. La persistencia de la solicitud no confirma el respaldo.
+    operationId: solicitarRespaldoManual
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SolicitarRespaldo
+    responses:
+      '202':
+        description: Trabajo de respaldo aceptado. Consultar /respaldos/{id}.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Respaldo
+            example:
+              id: 91
+              origen: MANUAL
+              estado: PENDIENTE
+              solicitadoPor: 5
+              fechaSolicitud: '2026-12-05T08:00:00-05:00'
+              disponibleParaDescarga: false
+        headers:
+          Location:
+            description: Ruta de consulta del trabajo solicitado.
+            schema:
+              type: string
+              format: uri-reference
+            example: /api/v1/respaldos/91
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/respaldos/{id}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Identidad
+    summary: Consultar el estado del respaldo
+    description: Solo administración autorizada. Indica si el archivo está disponible.
+    operationId: consultarRespaldo
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Respaldo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/respaldos/{id}/archivo:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Identidad
+    summary: Descargar un respaldo autorizado
+    description: Solo administración. Descarga si el respaldo terminó y el archivo está disponible; se
+      verifica la autorización antes de entregar el contenido.
+    operationId: descargarRespaldo
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        $ref: ../components/responses.yaml#/DescargaRespaldo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/programacion-respaldos:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar la programación de respaldos
+    description: Solo administración autorizada. Devuelve la política vigente.
+    operationId: consultarProgramacionRespaldos
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ProgramacionRespaldo
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  put:
+    tags:
+    - Identidad
+    summary: Configurar respaldos programados
+    description: Solo administración autorizada. Valida la programación; no acredita la ejecución de trabajos
+      futuros.
+    operationId: configurarProgramacionRespaldos
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ConfigurarProgramacionRespaldo
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ProgramacionRespaldo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/respaldos/{id}/restauraciones:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  post:
+    tags:
+    - Identidad
+    summary: Solicitar una restauración autorizada
+    description: Solo administración, con confirmación explícita y respaldo disponible. El respaldoId del cuerpo debe coincidir con id. MS03 registra
+      el trabajo y coordina con infraestructura; no escribe en bases de otros servicios.
+    operationId: solicitarRestauracion
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SolicitarRestauracion
+    responses:
+      '202':
+        description: Restauración aceptada. Consultar /restauraciones/{id}.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Restauracion
+            example:
+              id: 73
+              respaldoId: 91
+              estado: PENDIENTE
+              solicitadoPor: 5
+              fechaSolicitud: '2026-12-05T09:00:00-05:00'
+        headers:
+          Location:
+            description: Ruta de consulta del trabajo solicitado.
+            schema:
+              type: string
+              format: uri-reference
+            example: /api/v1/restauraciones/73
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/restauraciones:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar el historial de restauraciones
+    description: Solo administración autorizada. Los resultados de la ejecución se conservan para consulta.
+    operationId: listarRestauraciones
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroEstadoOperacionAdministrativa
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaRestauraciones
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/restauraciones/{id}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/IdRuta
+  get:
+    tags:
+    - Identidad
+    summary: Consultar el resultado de una restauración
+    description: Solo administración autorizada. Un estado pendiente no acredita que se haya restaurado
+      información.
+    operationId: consultarRestauracion
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.4
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Restauracion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/identidad-visual:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar la identidad visual
+    description: Solo administración para consulta y vista previa de la configuración vigente.
+    operationId: consultarIdentidadVisual
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.6
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConfiguracionIdentidadVisual
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/identidad-visual/logo:
+  put:
+    tags:
+    - Identidad
+    summary: Cargar o sustituir el logo institucional
+    description: Solo administración. Admite PNG o JPG hasta 2000000 bytes. Un archivo inválido no reemplaza
+      el logo vigente.
+    operationId: actualizarLogoInstitucional
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.6
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/CargarLogoInstitucional
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/LogoInstitucional
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '413':
+        $ref: ../components/responses.yaml#/ArchivoDemasiadoGrande
+      '415':
+        $ref: ../components/responses.yaml#/TipoContenidoNoSoportado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/identidad-visual/logo/archivo:
+  get:
+    tags:
+    - Identidad
+    summary: Consultar la vista previa del logo
+    description: Solo administración autorizada. Devuelve la imagen vigente validada.
+    operationId: visualizarLogoInstitucional
+    x-microservicio: MS03
+    x-requisitos:
+    - RF13.6
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        $ref: ../components/responses.yaml#/ImagenInstitucional
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+
+/cuentas/{id}/credencial:
+  parameters:
+    - $ref: '../components/parameters.yaml#/IdRuta'
+  put:
+    tags: [Identidad]
+    summary: Sustituir la credencial local de una cuenta
+    description: >
+      Solo administración con permiso de gestión de credenciales. MS03 sustituye
+      la contraseña local sin devolver su valor ni su hash. El registro de
+      auditoría conserva el actor y el resultado, no la credencial.
+    operationId: actualizarCredencialCuenta
+    x-microservicio: MS03
+    x-requisitos: [RF13.1]
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/ActualizarCredencialCuenta'
+    responses:
+      '204':
+        $ref: '../components/responses.yaml#/SinContenido'
+      '400':
+        $ref: '../components/responses.yaml#/SolicitudInvalida'
+      '401':
+        $ref: '../components/responses.yaml#/NoAutenticado'
+      '403':
+        $ref: '../components/responses.yaml#/AccesoDenegado'
+      '404':
+        $ref: '../components/responses.yaml#/RecursoNoEncontrado'
+      '422':
+        $ref: '../components/responses.yaml#/ReglaNegocioIncumplida'

@@ -1,0 +1,60 @@
+server:
+  port: 8080
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: api-gateway
+
+  servlet:
+    multipart:
+      enabled: false
+
+  http:
+    clients:
+      connect-timeout: 1s
+      read-timeout: 3500ms
+      redirects: dont-follow
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: consulta-asignatura
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/demo/asignaturas/{id}
+                - Method=GET
+              filters:
+                - SetPath=/api/demo/asignaturas/{id}
+
+            - id: listar-solicitudes
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/solicitudes
+                - Method=GET
+
+            - id: registrar-solicitud
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/solicitudes
+                - Method=POST
+
+            - id: opciones-academicas
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/solicitudes/opciones-academicas
+                - Method=GET
+
+            - id: consultar-solicitud
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/solicitudes/{solicitudId}
+                - Method=GET
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

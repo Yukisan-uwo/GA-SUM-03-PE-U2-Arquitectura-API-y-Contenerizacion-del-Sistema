@@ -1,0 +1,1111 @@
+/sesiones/{sesionId}/solicitudes-reprogramacion:
+  parameters:
+    - $ref: '../components/parameters.yaml#/SesionIdRuta'
+  post:
+    tags: [Refuerzos]
+    summary: Solicitar un cambio de horario
+    description: >
+      Solo un estudiante con participación activa puede solicitar un cambio
+      en una sesión programada. MS01 vincula la solicitud a la versión
+      vigente y genera ReprogramacionSolicitada para el docente asignado.
+      El registro conserva el horario y la reserva. Si no se sugieren
+      horarios alternativos, la respuesta devuelve una lista vacía.
+    operationId: solicitarReprogramacion
+    x-microservicio: MS01
+    x-requisitos: [RF08, RF14, RF15]
+    x-estado-implementacion: planificado
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/SolicitarReprogramacion'
+    responses:
+      '201':
+        description: Solicitud registrada. No implica un cambio de horario.
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/SolicitudReprogramacion'
+      '400':
+        $ref: '../components/responses.yaml#/SolicitudInvalida'
+      '401':
+        $ref: '../components/responses.yaml#/NoAutenticado'
+      '403':
+        $ref: '../components/responses.yaml#/AccesoDenegado'
+      '404':
+        $ref: '../components/responses.yaml#/RecursoNoEncontrado'
+      '409':
+        $ref: '../components/responses.yaml#/Conflicto'
+      '422':
+        $ref: '../components/responses.yaml#/ReglaNegocioIncumplida'
+  get:
+    tags: [Refuerzos]
+    summary: Consultar solicitudes de reprogramación
+    description: >
+      Solo el docente asignado puede consultar las solicitudes de la sesión.
+      La respuesta incluye la versión a la que corresponde cada petición
+      y se ordena por fecha de solicitud e identificador descendentes.
+    operationId: listarSolicitudesReprogramacion
+    x-microservicio: MS01
+    x-requisitos: [RF08]
+    x-estado-implementacion: planificado
+    parameters:
+      - $ref: '../components/parameters.yaml#/Pagina'
+      - $ref: '../components/parameters.yaml#/TamanoPagina'
+    responses:
+      '200':
+        description: Página de solicitudes. Si no existen, la lista está vacía.
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/PaginaSolicitudesReprogramacion'
+      '400':
+        $ref: '../components/responses.yaml#/SolicitudInvalida'
+      '401':
+        $ref: '../components/responses.yaml#/NoAutenticado'
+      '403':
+        $ref: '../components/responses.yaml#/AccesoDenegado'
+      '404':
+        $ref: '../components/responses.yaml#/RecursoNoEncontrado'
+
+/sesiones/{sesionId}/reprogramacion:
+  parameters:
+    - $ref: '../components/parameters.yaml#/SesionIdRuta'
+  post:
+    tags: [Refuerzos]
+    summary: Confirmar un nuevo horario
+    description: >
+      El docente asignado decide si confirma un cambio, exista o no una
+      petición estudiantil. Se admite en las sesiones aceptadas,
+      reprogramadas o en espera de espacio con programación registrada.
+      MS01 valida el horario, incluidos los solapamientos, antes de cambiarlo.
+      Si no se confirma o falla una validación, se conserva el horario vigente
+      y no se generan mensajes del cambio.
+      En el diseño de integración, si hay reserva efectiva anterior,
+      CMD01 la revalida con reservaAnteriorId. Si solo hay una solicitud
+      pendiente, CMD02 invalida su solicitudReservaId y versionProgramacion
+      y CMD01 con SOLICITAR pide el nuevo intervalo con otro UUID y la nueva versión.
+      Sin solicitud anterior se usa solo CMD01 con SOLICITAR. No se genera
+      una nueva solicitud física para programación virtual.
+      La nueva programación y los mensajes aplicables, incluido EVT02,
+      se guardan en una transacción local con Outbox. No se presupone
+      orden de entrega. En presencial, el HTTP 200 no confirma la reserva;
+      sin asignación válida para la nueva versión, el refuerzo queda
+      EN_ESPERA_DE_ESPACIO cuando corresponde.
+    operationId: reprogramarSesion
+    x-microservicio: MS01
+    x-requisitos: [RF08, RF12, RF14, RF15]
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../components/schemas.yaml#/ReprogramarSesion'
+    responses:
+      '200':
+        description: Nuevo horario registrado. El estado distingue si falta asignar espacio.
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/SesionRefuerzo'
+      '400':
+        $ref: '../components/responses.yaml#/SolicitudInvalida'
+      '401':
+        $ref: '../components/responses.yaml#/NoAutenticado'
+      '403':
+        $ref: '../components/responses.yaml#/AccesoDenegado'
+      '404':
+        $ref: '../components/responses.yaml#/RecursoNoEncontrado'
+      '409':
+        $ref: '../components/responses.yaml#/Conflicto'
+      '422':
+        $ref: '../components/responses.yaml#/ReglaNegocioIncumplida'
+      '503':
+        $ref: '../components/responses.yaml#/ServicioNoDisponible'
+
+/sesiones/{sesionId}/participacion-propia/retiro:
+  parameters:
+    - $ref: '../components/parameters.yaml#/SesionIdRuta'
+  put:
+    tags: [Refuerzos]
+    summary: Retirar la participación propia
+    description: >
+      El estudiante autenticado retira únicamente su participación antes del
+      inicio de una sesión aceptada o reprogramada. MS01 registra la fecha
+      y el actor, y genera ParticipacionRetirada para el docente asignado.
+      Si el retiro ya está registrado para el actor, devuelve el mismo
+      resultado sin generar otro aviso, aunque la sesión ya haya cambiado
+      de estado. Si todos se retiran, se cancela el refuerzo y se tramita
+      la liberación de la reserva cuando corresponda.
+      La respuesta contiene solo la participación retirada; el indicador
+      general se recalcula en la consulta de detalle de la solicitud.
+    operationId: retirarParticipacionPropia
+    x-microservicio: MS01
+    x-requisitos: [RF12, RF14, RF15]
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Participación retirada, con la fecha del retiro original.
+        content:
+          application/json:
+            schema:
+              $ref: '../components/schemas.yaml#/ParticipacionSesion'
+            example:
+              estudianteId: 102
+              estado: RETIRADA
+              fechaRetiro: '2026-12-05T11:00:00-05:00'
+      '400':
+        $ref: '../components/responses.yaml#/SolicitudInvalida'
+      '401':
+        $ref: '../components/responses.yaml#/NoAutenticado'
+      '403':
+        $ref: '../components/responses.yaml#/AccesoDenegado'
+      '404':
+        $ref: '../components/responses.yaml#/RecursoNoEncontrado'
+      '409':
+        $ref: '../components/responses.yaml#/Conflicto'
+
+/solicitudes:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar solicitudes visibles
+    description: El estudiante consulta las propias y las grupales a las que pertenece, incluido su estado
+      de participación; el docente consulta las asignadas a él. Las revisiones y decisiones docentes se
+      limitan a solicitudes pendientes. Sin coincidencias se devuelve una página vacía.
+      PoC E2 - solo solicitudes propias del estudiante, con filtros y paginación. El acceso docente y grupal sigue planificado.
+      El orden por defecto de la PoC es fechaSolicitud,desc; los campos admitidos son id, fechaSolicitud,
+      asignaturaId, estado y tipoSesion, con dirección asc o desc.
+    operationId: listarSolicitudes
+    x-microservicio: MS01
+    x-requisitos:
+    - RF02
+    - RF06
+    x-estado-implementacion: implementado
+    x-alcance-implementacion: 'PoC E2: solo solicitudes propias del estudiante, con filtros y paginación. El acceso docente y grupal sigue planificado.'
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroEstadoRefuerzo
+    - $ref: ../components/parameters.yaml#/FiltroAsignatura
+    - $ref: ../components/parameters.yaml#/FiltroTipoSesion
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaSolicitudes
+            examples:
+              conResultados:
+                summary: Primera página con una solicitud individual sintética
+                value:
+                  content:
+                    - id: 1
+                      solicitanteId: 101
+                      asignaturaId: 15
+                      docenteId: 8
+                      motivo: Necesito reforzar conocimientos de algoritmos.
+                      tipoSesion: INDIVIDUAL
+                      modalidadPreferida: PRESENCIAL
+                      horarioPreferencia:
+                        fecha: '2026-12-06'
+                        horaInicio: '14:00:00'
+                        horaFin: '15:00:00'
+                      estado: PENDIENTE
+                      fechaSolicitud: '2026-12-05T09:00:00-05:00'
+                  page: 0
+                  size: 20
+                  totalElements: 1
+                  totalPages: 1
+              sinCoincidencias:
+                $ref: ../components/examples.yaml#/PaginaSolicitudesVaciaEjemplo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '429':
+        $ref: ../components/responses.yaml#/LimiteSolicitudes
+      '502':
+        $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+      '504':
+        $ref: ../components/responses.yaml#/TiempoEsperaAgotado
+  post:
+    tags:
+    - Refuerzos
+    summary: Registrar una solicitud de refuerzo
+    description: El estudiante autenticado registra una solicitud para una asignatura del período vigente
+      en la que esté matriculado. MS01 comprueba la asignación docente, la pertenencia de los participantes
+      de grupo al mismo curso y paralelo, el motivo de al menos diez caracteres tras recortarlo y el archivo
+      opcional (formatos admitidos y hasta 10000000 bytes). Conserva horario y modalidad preferidos sin
+      programar la sesión.
+      PoC E2 - registro individual sin adjuntos ni participantes adicionales. La solicitud y el evento SolicitudRegistrada se persisten en una transacción local; la publicación del evento queda pendiente.
+    operationId: crearSolicitudRefuerzo
+    x-microservicio: MS01
+    x-requisitos:
+    - RF01
+    - RF14
+    x-estado-implementacion: implementado
+    x-alcance-implementacion: 'PoC E2: registro individual sin adjuntos ni participantes adicionales. La solicitud y el evento SolicitudRegistrada se persisten en una transacción local; la publicación del evento queda pendiente.'
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/CrearSolicitudRefuerzoMultipart
+          encoding:
+            solicitud:
+              contentType: application/json
+          example:
+            solicitud:
+              asignaturaId: 15
+              motivo: Necesito reforzar conocimientos de algoritmos.
+              tipoSesion: INDIVIDUAL
+              modalidadPreferida: PRESENCIAL
+              horarioPreferencia:
+                fecha: '2026-12-06'
+                horaInicio: '14:00:00'
+                horaFin: '15:00:00'
+    responses:
+      '201':
+        description: Solicitud persistida en estado PENDIENTE.
+        headers:
+          Location:
+            description: Ruta de la solicitud registrada.
+            schema:
+              type: string
+              example: /api/v1/solicitudes/1
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SolicitudRefuerzo
+            example:
+              id: 1
+              solicitanteId: 101
+              asignaturaId: 15
+              docenteId: 8
+              motivo: Necesito reforzar conocimientos de algoritmos.
+              tipoSesion: INDIVIDUAL
+              modalidadPreferida: PRESENCIAL
+              horarioPreferencia:
+                fecha: '2026-12-06'
+                horaInicio: '14:00:00'
+                horaFin: '15:00:00'
+              estado: PENDIENTE
+              fechaSolicitud: '2026-12-05T09:00:00-05:00'
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '413':
+        $ref: ../components/responses.yaml#/ArchivoDemasiadoGrande
+      '415':
+        $ref: ../components/responses.yaml#/TipoContenidoNoSoportado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '429':
+        $ref: ../components/responses.yaml#/LimiteSolicitudes
+      '502':
+        $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+      '504':
+        $ref: ../components/responses.yaml#/TiempoEsperaAgotado
+/solicitudes/{solicitudId}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SolicitudIdRuta
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar solicitud y programación
+    description: >
+      Acceso del solicitante, participante vinculado o docente asignado.
+      Incluye la programación vigente si existe; si no existe se omite sesion.
+      Una falta de espacio o enlace no se representa como asignación confirmada.
+      En el diseño, si el estudiante autenticado tiene participación en la
+      sesión, se incluyen participacionPropia y confirmacionPendiente. No
+      se incluyen respuestas ajenas ni motivos privados en esta proyección.
+      El docente asignado consulta respuestas individuales en la consulta
+      autorizada de asistencia.
+      PoC E2 - consulta propia del estudiante; devuelve solicitud sin sesión
+      ni proyección RF15. La programación y el acceso docente o grupal
+      siguen planificados.
+    operationId: consultarSolicitudRefuerzo
+    x-microservicio: MS01
+    x-requisitos:
+    - RF02
+    - RF04
+    - RF06
+    - RF15
+    x-estado-implementacion: implementado
+    x-alcance-implementacion: 'PoC E2: consulta propia del estudiante; devuelve solicitud sin sesión, participacionPropia ni confirmacionPendiente. El acceso docente o grupal y la programación siguen planificados.'
+    responses:
+      '200':
+        description: Detalle autorizado de la solicitud; la proyección de participación corresponde al diseño planificado.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DetalleSolicitudRefuerzo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '429':
+        $ref: ../components/responses.yaml#/LimiteSolicitudes
+      '502':
+        $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+      '504':
+        $ref: ../components/responses.yaml#/TiempoEsperaAgotado
+/solicitudes/opciones-academicas:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar asignaturas disponibles para solicitar refuerzo
+    description: El estudiante consulta el contexto de sus matrículas del período vigente; si no hay asignación
+      docente, la opción se muestra sin docente y la interfaz impide el envío. MS01 obtiene el contexto
+      de MS05 y vuelve a verificarlo al registrar la solicitud.
+      PoC E2 - datos académicos sintéticos; el servidor rechaza el alta si no existe docente vigente.
+    operationId: listarOpcionesAcademicasSolicitud
+    x-microservicio: MS01
+    x-requisitos:
+    - RF01
+    x-estado-implementacion: implementado
+    x-alcance-implementacion: 'PoC E2: datos académicos sintéticos; el servidor rechaza el alta si no existe docente vigente.'
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/OpcionesAcademicasSolicitud
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '429':
+        $ref: ../components/responses.yaml#/LimiteSolicitudes
+      '502':
+        $ref: ../components/responses.yaml#/RespuestaDependenciaInvalida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+      '504':
+        $ref: ../components/responses.yaml#/TiempoEsperaAgotado
+/solicitudes/{solicitudId}/cancelaciones:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SolicitudIdRuta
+  post:
+    tags:
+    - Refuerzos
+    summary: Cancelar una solicitud pendiente
+    description: Solo el estudiante solicitante puede confirmar la cancelación y únicamente en estado
+      PENDIENTE. Se conserva el historial y se audita la transición. No afecta al retiro individual de
+      una sesión confirmada.
+    operationId: cancelarSolicitudPendiente
+    x-microservicio: MS01
+    x-requisitos:
+    - RF03
+    - RF14
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SolicitudRefuerzo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+/solicitudes/{solicitudId}/aceptaciones:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SolicitudIdRuta
+  post:
+    tags:
+    - Refuerzos
+    summary: Aceptar una solicitud y registrar la programación inicial
+    description: Solo el docente asignado puede aceptar una solicitud PENDIENTE. La aceptación y los datos
+      de la programación inicial se validan conjuntamente; un solapamiento no modifica el estado. Una
+      programación presencial requiere tipo de espacio y queda EN_ESPERA_DE_ESPACIO con la solicitud de
+      reserva en Outbox. La virtual no genera reserva.
+    operationId: aceptarSolicitudYProgramar
+    x-microservicio: MS01
+    x-requisitos:
+    - RF06
+    - RF07
+    - RF12
+    - RF14
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ProgramarSesion
+    responses:
+      '201':
+        description: Programación guardada. El estado indica si falta una asignación física.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SesionRefuerzo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/solicitudes/{solicitudId}/rechazos:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SolicitudIdRuta
+  post:
+    tags:
+    - Refuerzos
+    summary: Rechazar una solicitud pendiente
+    description: Solo el docente asignado puede rechazar una solicitud PENDIENTE. Puede registrar el motivo;
+      el cambio confirmado se notifica a los destinatarios autorizados.
+    operationId: rechazarSolicitudRefuerzo
+    x-microservicio: MS01
+    x-requisitos:
+    - RF06
+    - RF14
+    x-estado-implementacion: planificado
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RechazarSolicitud
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SolicitudRefuerzo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/sesiones/{sesionId}:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar una sesión programada
+    description: Acceso del docente asignado o de un participante vinculado. Devuelve el horario vigente,
+      enlace virtual cuando esté registrado o espacio físico cuando esté asignado. Los campos ausentes
+      indican que el dato todavía no está disponible. No devuelve respuestas individuales ni la proyección
+      de confirmación pendiente; el estudiante la consulta en el detalle de la solicitud y el docente
+      asignado consulta las respuestas en asistencia.
+    operationId: consultarSesionRefuerzo
+    x-microservicio: MS01
+    x-requisitos:
+    - RF04
+    - RF07
+    - RF08
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SesionRefuerzo
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+/sesiones/{sesionId}/participacion-propia/respuesta:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  put:
+    tags:
+    - Refuerzos
+    summary: Aceptar o rechazar el horario reprogramado
+    description: El estudiante vinculado y no retirado solo responde por sí mismo y para la versión vigente
+      del horario reprogramado. La misma respuesta reiterada no genera otro aviso. La respuesta no cambia
+      el horario. Si todos los participantes no retirados lo rechazan, se registra el rechazo global y
+      se solicita la liberación de la reserva cuando proceda. El motivo individual solo se comunica al
+      autor y al docente. La respuesta contiene solo la participación propia; el indicador general
+      se recalcula en el detalle de la solicitud. La falta de respuesta no se registra como rechazo.
+    operationId: responderHorarioReprogramado
+    x-microservicio: MS01
+    x-requisitos:
+    - RF12
+    - RF14
+    - RF15
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ResponderReprogramacion
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ParticipacionSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/sesiones/{sesionId}/asistencia:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar participantes y asistencia
+    description: Solo el docente asignado consulta las marcas y la participación individual, incluidas
+      las respuestas de la programación vigente, su fecha y el motivo cuando fue registrado.
+      Puede consultarlas antes de registrar asistencia. No se representa un retiro ni un rechazo
+      como ausencia ni se reutilizan respuestas de otra versión.
+    operationId: consultarAsistencia
+    x-microservicio: MS01
+    x-requisitos:
+    - RF09
+    - RF15
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConsultaAsistenciaSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  put:
+    tags:
+    - Refuerzos
+    summary: Registrar la asistencia de la sesión
+    description: Solo el docente asignado y para la versión vigente de una sesión aceptada o reprogramada.
+      Excluye a retirados y, si hubo reprogramación, a quienes no aceptaron ese horario. Guardar asistencia
+      no cierra la sesión.
+    operationId: registrarAsistencia
+    x-microservicio: MS01
+    x-requisitos:
+    - RF09
+    - RF15
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RegistrarAsistencia
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/RegistroAsistencia
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/sesiones/{sesionId}/cierres:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  post:
+    tags:
+    - Refuerzos
+    summary: Registrar resultados y cerrar la sesión
+    description: Solo el docente asignado, con versión vigente, estado permitido, participantes activos
+      y espacio confirmado si es presencial. En una reprogramación se requiere al menos una aceptación
+      vigente de un participante activo. Se registran observaciones, temas y resultados obligatorios;
+      solo se publican recursos autorizados.
+    operationId: cerrarSesionRefuerzo
+    x-microservicio: MS01
+    x-requisitos:
+    - RF05
+    - RF10
+    - RF14
+    - RF15
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CerrarSesion
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ResultadoCierreSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/historial-sesiones:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar el historial de refuerzos realizados
+    description: El estudiante consulta únicamente sesiones realizadas a las que está vinculado, con temas,
+      recomendaciones y actividades sugeridas publicadas. Excluye observaciones privadas y resultados
+      individuales ajenos. Los extremos del rango se incluyen; se rechaza un inicio posterior al fin.
+      Sin coincidencias devuelve una página vacía.
+    operationId: listarHistorialSesiones
+    x-microservicio: MS01
+    x-requisitos:
+    - RF05
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroAsignatura
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaHistorialSesiones
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/sesiones/{sesionId}/recursos:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar recursos de una sesión
+    description: El docente asignado consulta sus recursos; los estudiantes vinculados solo los publicados
+      de una sesión realizada. Que no existan recursos se expresa con una lista vacía.
+    operationId: listarRecursosSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF05
+    - RF10
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/RecursosSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+  post:
+    tags:
+    - Refuerzos
+    summary: Adjuntar un material de apoyo
+    description: Solo el docente asignado puede adjuntar un archivo para el cierre. Se verifica el almacenamiento
+      antes de confirmar la asociación y se aplica la política de formatos y tamaños vigente. Adjuntar
+      no equivale a publicar ni a cerrar.
+    operationId: adjuntarRecursoSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF10
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/CargarRecursoSesion
+    responses:
+      '201':
+        description: Archivo almacenado y asociado a la sesión.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/RecursoSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '413':
+        $ref: ../components/responses.yaml#/ArchivoDemasiadoGrande
+      '415':
+        $ref: ../components/responses.yaml#/TipoContenidoNoSoportado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/sesiones/{sesionId}/recursos/{recursoId}/archivo:
+  parameters:
+  - $ref: ../components/parameters.yaml#/SesionIdRuta
+  - $ref: ../components/parameters.yaml#/RecursoIdRuta
+  get:
+    tags:
+    - Refuerzos
+    summary: Descargar un recurso autorizado
+    description: Comprueba la pertenencia del recurso a la sesión. El estudiante vinculado solo descarga
+      recursos publicados de sesiones realizadas, como en el listado de recursos. El docente asignado
+      puede consultar el material de su sesión.
+    operationId: descargarRecursoSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF05
+    - RF10
+    x-estado-implementacion: planificado
+    responses:
+      '200':
+        $ref: ../components/responses.yaml#/DescargaRecurso
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/seguimiento-refuerzos:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar el seguimiento de refuerzos
+    description: Coordinación académica consulta únicamente registros de su ámbito autorizado; los filtros
+      se aplican antes de paginar.
+    operationId: listarSeguimientoRefuerzos
+    x-microservicio: MS01
+    x-requisitos:
+    - RF11
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/Pagina
+    - $ref: ../components/parameters.yaml#/TamanoPagina
+    - $ref: ../components/parameters.yaml#/Orden
+    - $ref: ../components/parameters.yaml#/FiltroPeriodo
+    - $ref: ../components/parameters.yaml#/FiltroDocente
+    - $ref: ../components/parameters.yaml#/FiltroAsignatura
+    - $ref: ../components/parameters.yaml#/FiltroEstadoRefuerzo
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginaSeguimiento
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/seguimiento-refuerzos/resumen:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar totales de seguimiento
+    description: Coordinación académica consulta los totales del mismo ámbito y filtros que el listado.
+      Un dato indisponible no se comunica como un total definitivo de cero.
+    operationId: resumirSeguimientoRefuerzos
+    x-microservicio: MS01
+    x-requisitos:
+    - RF11
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/FiltroPeriodo
+    - $ref: ../components/parameters.yaml#/FiltroDocente
+    - $ref: ../components/parameters.yaml#/FiltroAsignatura
+    - $ref: ../components/parameters.yaml#/FiltroEstadoRefuerzo
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ResumenSeguimiento
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/seguimiento-refuerzos/exportaciones:
+  get:
+    tags:
+    - Refuerzos
+    summary: Exportar seguimiento en PDF o Excel
+    description: Coordinación exporta únicamente su ámbito autorizado. El documento conserva filtros,
+      período y fecha de generación.
+    operationId: exportarSeguimientoRefuerzos
+    x-microservicio: MS01
+    x-requisitos:
+    - RF11
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/FiltroPeriodo
+    - $ref: ../components/parameters.yaml#/FiltroDocente
+    - $ref: ../components/parameters.yaml#/FiltroAsignatura
+    - $ref: ../components/parameters.yaml#/FiltroEstadoRefuerzo
+    - $ref: ../components/parameters.yaml#/FiltroFechaDesde
+    - $ref: ../components/parameters.yaml#/FiltroFechaHasta
+    - $ref: ../components/parameters.yaml#/FormatoExportacion
+    responses:
+      '200':
+        $ref: ../components/responses.yaml#/DescargaReporte
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+      '503':
+        $ref: ../components/responses.yaml#/ServicioNoDisponible
+/tipos-sesion:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar tipos de sesión
+    description: Estudiantes y docentes consultan los valores activos para sus formularios; administración
+      puede consultar además los inactivos.
+    operationId: listarParametrosTipoSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF01
+    - RF07
+    - RF13.2
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/FiltroActivo
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TiposSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+/tipos-sesion/{codigo}:
+  parameters:
+  - name: codigo
+    in: path
+    required: true
+    schema:
+      $ref: ../components/schemas.yaml#/TipoSesion
+  patch:
+    tags:
+    - Refuerzos
+    summary: Configurar tipos de sesión
+    description: Solo administración. Actualiza nombre o activación de un valor previsto, sin alterar
+      su identidad ni las referencias históricas. Rechaza nombres vacíos o duplicados.
+    operationId: actualizarParametroTipoSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF13.2
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ActualizarParametroRefuerzo
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConfiguracionTipoSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida
+/modalidades:
+  get:
+    tags:
+    - Refuerzos
+    summary: Consultar modalidades
+    description: Estudiantes y docentes consultan los valores activos para sus formularios; administración
+      puede consultar además los inactivos.
+    operationId: listarParametrosModalidadSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF01
+    - RF07
+    - RF13.2
+    x-estado-implementacion: planificado
+    parameters:
+    - $ref: ../components/parameters.yaml#/FiltroActivo
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ModalidadesSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+/modalidades/{codigo}:
+  parameters:
+  - name: codigo
+    in: path
+    required: true
+    schema:
+      $ref: ../components/schemas.yaml#/ModalidadSesion
+  patch:
+    tags:
+    - Refuerzos
+    summary: Configurar modalidades
+    description: Solo administración. Actualiza nombre o activación de un valor previsto, sin alterar
+      su identidad ni las referencias históricas. Rechaza nombres vacíos o duplicados.
+    operationId: actualizarParametroModalidadSesion
+    x-microservicio: MS01
+    x-requisitos:
+    - RF13.2
+    x-estado-implementacion: planificado
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ActualizarParametroRefuerzo
+    responses:
+      '200':
+        description: Operación completada.
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConfiguracionModalidadSesion
+      '400':
+        $ref: ../components/responses.yaml#/SolicitudInvalida
+      '401':
+        $ref: ../components/responses.yaml#/NoAutenticado
+      '403':
+        $ref: ../components/responses.yaml#/AccesoDenegado
+      '404':
+        $ref: ../components/responses.yaml#/RecursoNoEncontrado
+      '409':
+        $ref: ../components/responses.yaml#/Conflicto
+      '422':
+        $ref: ../components/responses.yaml#/ReglaNegocioIncumplida

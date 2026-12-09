@@ -1,0 +1,130 @@
+/demo/asignaturas/{id}:
+  get:
+    tags:
+      - Refuerzos
+    summary: Consultar asignatura de demostración
+    description: >
+      Consulta autenticada que demuestra la comunicación
+      entre Refuerzos e Integración Académica.
+      Requiere el rol ESTUDIANTE.
+    operationId: consultarAsignaturaDemo
+    x-microservicio: MS01
+    x-requisitos: [RF01]
+    x-estado-implementacion: implementado
+
+    security:
+      - bearerAuth: []
+
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador de la asignatura.
+        schema:
+          type: integer
+          minimum: 1
+        example: 1
+
+    responses:
+      '200':
+        description: Asignatura encontrada.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, nombre]
+              properties:
+                id:
+                  type: integer
+                nombre:
+                  type: string
+            example:
+              id: 1
+              nombre: Asignatura de demostración
+
+      '400':
+        description: Identificador inválido.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo:
+                  type: string
+            example:
+              codigo: ID_INVALIDO
+
+      '401':
+        description: Token ausente, inválido o expirado.
+        headers:
+          WWW-Authenticate:
+            schema:
+              type: string
+              example: Bearer
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+
+      '403':
+        description: Permisos insuficientes.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+
+      '404':
+        description: Asignatura inexistente.
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo:
+                  type: string
+            example:
+              codigo: ASIGNATURA_NO_ENCONTRADA
+
+      '429':
+        description: Límite de solicitudes alcanzado.
+        headers:
+          Retry-After:
+            schema:
+              type: integer
+              minimum: 1
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+
+      '502':
+        description: Respuesta HTTP inválida de la dependencia.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+
+      '503':
+        description: Servicio de destino o dependencia no disponible.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'
+          application/json:
+            schema:
+              type: object
+              required: [codigo]
+              properties:
+                codigo:
+                  type: string
+            example:
+              codigo: SERVICIO_ACADEMICO_NO_DISPONIBLE
+
+      '504':
+        description: Tiempo de espera del Gateway agotado.
+        content:
+          application/problem+json:
+            schema:
+              $ref: '../components/schemas.yaml#/ProblemaHttp'

@@ -1,0 +1,5 @@
+*.pdf binary
+
+# Conservar los datos experimentales originales
+data/** -text
+evidencias/** -text
