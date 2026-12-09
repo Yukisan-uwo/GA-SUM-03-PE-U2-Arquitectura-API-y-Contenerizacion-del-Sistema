@@ -1,0 +1,742 @@
+# =====================================================================
+# FORM-TL-03 — Contrato OpenAPI del microservicio Refuerzos (SGRA)
+#
+# REGLAS DEL EQUIPO PARA NO PISARSE:
+#   1. Antes de editar:  git pull
+#   2. Escribe SOLO dentro de tu bloque (entre INICIO y FIN con tu nombre).
+#   3. No borres ni muevas las líneas de INICIO / FIN.
+#   4. Respeta la indentación: 2 espacios, NUNCA tabulaciones.
+#   5. Antes de subir, pega el archivo en https://editor.swagger.io
+#      y revisa que no haya errores.
+#   6. git add docs/api/openapi.yaml -> git commit -> git push
+#      (si el push falla: git pull, y luego git push otra vez)
+#
+# Las líneas marcadas con "TODO" son marcadores: reemplázalas por el
+# contenido real de tu parte.
+# =====================================================================
+
+openapi: 3.0.3
+
+# >>>>>>>>>> INICIO BLOQUE JOSEPH — info y servidores >>>>>>>>>>
+info:
+  title: API REST del microservicio Refuerzos — SGRA
+  version: 1.0.0
+  description: >-
+    API para gestionar solicitudes de refuerzo académico, sesiones y
+    registros de asistencia del Sistema de Gestión de Refuerzos Académicos.
+servers:
+  - url: http://localhost:8080
+    description: Servidor local de desarrollo
+# <<<<<<<<<< FIN BLOQUE JOSEPH — info y servidores <<<<<<<<<<
+
+# >>>>>>>>>> INICIO BLOQUE JOSEPH — seguridad global >>>>>>>>>>
+security: []
+# <<<<<<<<<< FIN BLOQUE JOSEPH — seguridad global <<<<<<<<<<
+
+tags:
+  - name: Solicitudes
+    description: Solicitudes de refuerzo académico
+  - name: Sesiones
+    description: Sesiones de refuerzo y asistencia
+
+paths:
+
+  # >>>>>>>>>> INICIO BLOQUE ROGER — /api/v1/solicitudes >>>>>>>>>>
+  /api/v1/solicitudes:
+    get:
+      tags: [Solicitudes]
+      operationId: listarSolicitudes
+      summary: Listar solicitudes visibles con paginación
+      description: >-
+        Consulta el estado de las solicitudes según el acceso del JWT:
+        participación como estudiante o asignación como docente. Se ordenan
+        por id descendente. Sin coincidencias o fuera del rango de páginas
+        se devuelve 200 con items vacío, no 404.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Size'
+        - name: asignaturaId
+          in: query
+          description: Filtra por una asignatura existente y accesible.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 301
+      responses:
+        '200':
+          description: Página de solicitudes visibles.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolicitudesPagina'
+              example:
+                items:
+                  - id: 25
+                    solicitanteId: 1001
+                    asignaturaId: 301
+                    periodoId: 202602
+                    docenteId: 87
+                    tema: Comunicación síncrona entre microservicios
+                    motivo: Se requiere reforzar el manejo de errores en llamadas REST.
+                    participantes: [1001, 1002]
+                    estado: PENDIENTE
+                    fechaCreacion: '2026-12-01T20:00:00Z'
+                paginacion:
+                  page: 0
+                  size: 20
+                  totalElements: 1
+                  totalPages: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          description: La asignatura indicada como filtro no existe o no es accesible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                timestamp: '2026-12-01T20:00:00Z'
+                status: 404
+                error: Not Found
+                message: No se encontró la asignatura indicada.
+                path: /api/v1/solicitudes
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags: [Solicitudes]
+      operationId: crearSolicitud
+      summary: Registrar una solicitud individual o grupal
+      description: >-
+        Atiende RF01. Requiere identidad de estudiante verificada mediante JWT.
+        Se valida la matrícula vigente de los participantes y la relación
+        del docente con la asignatura y período antes de persistir.
+        El solicitante debe estar incluido en participantes. El estado
+        inicial es PENDIENTE. Una matrícula no vigente o una regla de
+        negocio incumplida produce 400; una referencia inexistente, 404.
+        La creación exitosa devuelve 201, no 200.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCreacion'
+            example:
+              asignaturaId: 301
+              periodoId: 202602
+              docenteId: 87
+              tema: Comunicación síncrona entre microservicios
+              motivo: Se requiere reforzar el manejo de errores en llamadas REST.
+              participantes: [1001, 1002]
+      responses:
+        '201':
+          description: Solicitud registrada en estado PENDIENTE.
+          headers:
+            Location:
+              description: Ruta de consulta de la solicitud creada.
+              schema:
+                type: string
+                example: /api/v1/solicitudes/25
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+              example:
+                id: 25
+                solicitanteId: 1001
+                asignaturaId: 301
+                periodoId: 202602
+                docenteId: 87
+                tema: Comunicación síncrona entre microservicios
+                motivo: Se requiere reforzar el manejo de errores en llamadas REST.
+                participantes: [1001, 1002]
+                estado: PENDIENTE
+                fechaCreacion: '2026-12-01T20:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # <<<<<<<<<< FIN BLOQUE ROGER — /api/v1/solicitudes <<<<<<<<<<
+
+  # >>>>>>>>>> INICIO BLOQUE JOSEPH — /api/v1/solicitudes/{id} >>>>>>>>>>
+  # Operaciones: GET (consultar por id) y PATCH (evaluar o cancelar)
+  /api/v1/solicitudes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador único de la solicitud de refuerzo.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 42
+    get:
+      tags: [Solicitudes]
+      summary: Consultar una solicitud por su identificador
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Solicitud encontrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      tags: [Solicitudes]
+      summary: Evaluar o cancelar una solicitud
+      description: Cambia el estado de la solicitud y registra el comentario de la autoridad.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - estado
+              properties:
+                estado:
+                  type: string
+                  enum: [APROBADA, RECHAZADA, OBSERVADA, CANCELADA]
+                  description: Nuevo estado de la solicitud.
+                  example: OBSERVADA
+                comentario:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                  description: Motivo de la decisión o de la cancelación.
+                  example: Falta adjuntar la planificación de las sesiones.
+            example:
+              estado: OBSERVADA
+              comentario: Falta adjuntar la planificación de las sesiones.
+      responses:
+        '200':
+          description: Solicitud actualizada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Solicitud'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # <<<<<<<<<< FIN BLOQUE JOSEPH — /api/v1/solicitudes/{id} <<<<<<<<<<
+
+  # >>>>>>>>>> INICIO BLOQUE LUIS MARIO — /api/v1/sesiones >>>>>>>>>>
+  # Operaciones: POST (programar sesión, responde 201)
+  /api/v1/sesiones:
+    post:
+      tags: [Sesiones]
+      summary: Programar una sesión de refuerzo
+      operationId: programarSesion
+      description: >
+        Permite al docente programar una sesión vinculada a una
+        solicitud pendiente asignada a él. Valida la disponibilidad
+        horaria y evita solapamientos con otras sesiones activas.
+        Si la modalidad es presencial, se solicita una reserva de
+        espacio y la sesión queda En espera de espacio.
+        Si es virtual, no requiere una reserva física.
+        Atiende el requisito funcional RF07.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Sesion'
+            example:
+              solicitudId: 25
+              fecha: '2026-12-08'
+              horaInicio: '10:00'
+              duracionMinutos: 60
+              modalidad: Presencial
+              tipoEspacio: Laboratorio
+      responses:
+        '201':
+          description: Sesión programada correctamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sesion'
+              example:
+                id: 101
+                solicitudId: 25
+                fecha: '2026-12-08'
+                horaInicio: '10:00'
+                duracionMinutos: 60
+                modalidad: Presencial
+                tipoEspacio: Laboratorio
+                estado: En espera de espacio
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # <<<<<<<<<< FIN BLOQUE LUIS MARIO — /api/v1/sesiones <<<<<<<<<<
+
+  # >>>>>>>>>> INICIO BLOQUE LUIS MARIO — /api/v1/sesiones/{id}/asistencia >>>>>>>>>>
+  # Operaciones: PUT (registrar la asistencia de una sesión)
+  /api/v1/sesiones/{id}/asistencia:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador de la sesión de refuerzo.
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        example: 101
+    put:
+      tags: [Sesiones]
+      summary: Registrar la asistencia de una sesión
+      operationId: registrarAsistencia
+      description: >
+        Permite al docente asignado registrar la asistencia de los
+        estudiantes vinculados a una sesión en estado Aceptada o
+        Reprogramada. Cada estudiante se marca como Presente o
+        Ausente, sin identificadores duplicados. En sesiones
+        reprogramadas solo se registra la asistencia de quienes
+        aceptaron el horario vigente. La operación sustituye el
+        registro de asistencia y no cambia el estado de la sesión
+        a Realizada. Atiende el requisito funcional RF09.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              minItems: 1
+              items:
+                $ref: '#/components/schemas/Asistencia'
+            example:
+              - estudianteId: 1001
+                estado: Presente
+              - estudianteId: 1002
+                estado: Ausente
+      responses:
+        '200':
+          description: Asistencia registrada correctamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Asistencia'
+              example:
+                - estudianteId: 1001
+                  estado: Presente
+                - estudianteId: 1002
+                  estado: Ausente
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  # <<<<<<<<<< FIN BLOQUE LUIS MARIO — /api/v1/sesiones/{id}/asistencia <<<<<<<<<<
+
+components:
+
+  # >>>>>>>>>> INICIO BLOQUE JOSEPH — securitySchemes (Bearer JWT) >>>>>>>>>>
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Autenticación mediante token JWT enviado en el encabezado Authorization.
+  # <<<<<<<<<< FIN BLOQUE JOSEPH — securitySchemes (Bearer JWT) <<<<<<<<<<
+
+  # >>>>>>>>>> INICIO BLOQUE JOSEPH — parámetros comunes (paginación, id) >>>>>>>>>>
+  parameters:
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Número de página, comenzando en cero.
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+        example: 0
+    Size:
+      name: size
+      in: query
+      required: false
+      description: Cantidad de elementos por página.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+        example: 20
+  # <<<<<<<<<< FIN BLOQUE JOSEPH — parámetros comunes (paginación, id) <<<<<<<<<<
+
+  # >>>>>>>>>> INICIO BLOQUE JOSEPH — respuestas de error comunes (400, 401, 404, 500) >>>>>>>>>>
+  responses:
+    BadRequest:
+      description: Solicitud inválida o con datos que no superan la validación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-01T10:30:00Z'
+            status: 400
+            error: Bad Request
+            message: Los datos enviados no son válidos.
+            path: /api/v1/solicitudes
+    Unauthorized:
+      description: Falta un token válido o el token expiró.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-01T10:30:00Z'
+            status: 401
+            error: Unauthorized
+            message: Se requiere un token JWT válido.
+            path: /api/v1/solicitudes
+    NotFound:
+      description: No existe el recurso solicitado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-01T10:30:00Z'
+            status: 404
+            error: Not Found
+            message: No se encontró el recurso solicitado.
+            path: /api/v1/solicitudes
+    InternalServerError:
+      description: Error inesperado al procesar la solicitud.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-01T10:30:00Z'
+            status: 500
+            error: Internal Server Error
+            message: Ocurrió un error interno.
+            path: /api/v1/solicitudes
+  # <<<<<<<<<< FIN BLOQUE JOSEPH — respuestas de error comunes (400, 401, 404, 500) <<<<<<<<<<
+
+  schemas:
+
+    # >>>>>>>>>> INICIO BLOQUE JOSEPH — esquemas Error y Paginacion >>>>>>>>>>
+    Error:
+      type: object
+      description: Formato único para los mensajes de error de todos los endpoints.
+      required: [timestamp, status, error, message, path]
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          example: '2026-12-01T10:30:00Z'
+        status:
+          type: integer
+          format: int32
+          example: 404
+        error:
+          type: string
+          example: Not Found
+        message:
+          type: string
+          example: No se encontró el recurso solicitado.
+        path:
+          type: string
+          example: /api/v1/solicitudes
+    Paginacion:
+      type: object
+      description: Metadatos para paginar los resultados de los listados.
+      required: [page, size, totalElements, totalPages]
+      properties:
+        page:
+          type: integer
+          minimum: 0
+          example: 0
+        size:
+          type: integer
+          minimum: 1
+          example: 20
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+          example: 37
+        totalPages:
+          type: integer
+          minimum: 0
+          example: 2
+    # <<<<<<<<<< FIN BLOQUE JOSEPH — esquemas Error y Paginacion <<<<<<<<<<
+
+    # >>>>>>>>>> INICIO BLOQUE ROGER — esquemas de Solicitud >>>>>>>>>>
+    SolicitudCreacion:
+      type: object
+      additionalProperties: false
+      description: >-
+        Datos de una solicitud individual o grupal. La identidad solicitante
+        se obtiene del JWT. Debe figurar entre los participantes y se debe
+        comprobar la matrícula vigente de todos en la asignatura y período.
+        Un participante representa una solicitud individual; varios, una grupal.
+      required: [asignaturaId, periodoId, docenteId, tema, motivo, participantes]
+      properties:
+        asignaturaId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 301
+        periodoId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 202602
+        docenteId:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Docente de la asignatura en el período indicado.
+          example: 87
+        tema:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: Comunicación síncrona entre microservicios
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          example: Se requiere reforzar el manejo de errores en llamadas REST.
+        participantes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: Identificadores únicos de estudiantes matriculados.
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+          example: [1001, 1002]
+    Solicitud:
+      type: object
+      description: >-
+        Solicitud persistida. Los campos de identidad, estado y fecha se
+        asignan en el servidor. Los estados conservan la nomenclatura
+        del PATCH ya definido en este contrato.
+      required:
+        - id
+        - solicitanteId
+        - asignaturaId
+        - periodoId
+        - docenteId
+        - tema
+        - motivo
+        - participantes
+        - estado
+        - fechaCreacion
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          example: 25
+        solicitanteId:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          example: 1001
+        asignaturaId:
+          type: integer
+          format: int64
+          minimum: 1
+        periodoId:
+          type: integer
+          format: int64
+          minimum: 1
+        docenteId:
+          type: integer
+          format: int64
+          minimum: 1
+        tema:
+          type: string
+          minLength: 1
+          maxLength: 200
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        participantes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: integer
+            format: int64
+            minimum: 1
+        estado:
+          type: string
+          readOnly: true
+          enum: [PENDIENTE, APROBADA, RECHAZADA, OBSERVADA, CANCELADA]
+        fechaCreacion:
+          type: string
+          format: date-time
+          readOnly: true
+        comentario:
+          type: string
+          minLength: 1
+          maxLength: 500
+          readOnly: true
+          description: Comentario registrado al evaluar o cancelar la solicitud.
+      example:
+        id: 25
+        solicitanteId: 1001
+        asignaturaId: 301
+        periodoId: 202602
+        docenteId: 87
+        tema: Comunicación síncrona entre microservicios
+        motivo: Se requiere reforzar el manejo de errores en llamadas REST.
+        participantes: [1001, 1002]
+        estado: PENDIENTE
+        fechaCreacion: '2026-12-01T20:00:00Z'
+    SolicitudesPagina:
+      type: object
+      required: [items, paginacion]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Solicitud'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+    # <<<<<<<<<< FIN BLOQUE ROGER — esquemas de Solicitud <<<<<<<<<<
+
+    # >>>>>>>>>> INICIO BLOQUE LUIS MARIO — esquemas de Sesion y Asistencia >>>>>>>>>>
+    Sesion:
+      type: object
+      description: Sesión de refuerzo académico vinculada a una solicitud.
+      required:
+        - id
+        - solicitudId
+        - fecha
+        - horaInicio
+        - duracionMinutos
+        - modalidad
+        - estado
+      properties:
+        id:
+          type: integer
+          format: int64
+          minimum: 1
+          readOnly: true
+          example: 101
+        solicitudId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 25
+        fecha:
+          type: string
+          format: date
+          example: '2026-12-08'
+        horaInicio:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'
+          description: Hora de inicio en formato HH:mm.
+          example: '10:00'
+        duracionMinutos:
+          type: integer
+          minimum: 1
+          example: 60
+        modalidad:
+          type: string
+          enum: [Presencial, Virtual]
+          example: Presencial
+        tipoEspacio:
+          type: string
+          enum: [Aula, Laboratorio]
+          description: Obligatorio para sesiones presenciales.
+          example: Laboratorio
+        enlaceVirtual:
+          type: string
+          format: uri
+          description: Enlace opcional para sesiones virtuales.
+          example: https://meet.example.com/refuerzo-101
+        estado:
+          type: string
+          readOnly: true
+          enum:
+            - En espera de espacio
+            - Aceptada
+            - Reprogramada
+            - Cancelada
+            - Realizada
+            - Rechazada
+          example: En espera de espacio
+      oneOf:
+        - properties:
+            modalidad:
+              enum: [Presencial]
+          required: [tipoEspacio]
+          not:
+            required: [enlaceVirtual]
+        - properties:
+            modalidad:
+              enum: [Virtual]
+          not:
+            required: [tipoEspacio]
+    Asistencia:
+      type: object
+      description: Registro individual de asistencia de un estudiante.
+      required:
+        - estudianteId
+        - estado
+      properties:
+        estudianteId:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 1001
+        estado:
+          type: string
+          enum: [Presente, Ausente]
+          example: Presente
+    # <<<<<<<<<< FIN BLOQUE LUIS MARIO — esquemas de Sesion y Asistencia <<<<<<<<<<
+    
