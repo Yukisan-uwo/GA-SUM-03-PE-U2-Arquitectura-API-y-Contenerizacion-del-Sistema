@@ -41,3 +41,41 @@
 **Resultado:** 10 pruebas aprobadas sin fallos ni errores, seis contenedores en ejecución y migraciones V1 y V2 aplicadas correctamente. Se comprobó la creación y consulta de una solicitud grupal mediante peticiones HTTP autenticadas.
 
 **Commit:** [aa28ac4](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/aa28ac45724d1f723e3a9ac941c06354e57ebf2e)
+
+## 08/12/2026 — Estructura del repositorio y contrato base
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:** `af1f18e` — Crea estructura del repositorio e incorpora el contrato OpenAPI base del FORM-TL-03.
+
+**Actividades realizadas:**
+
+- Revisión del contrato OpenAPI de FORM-TL-03 y de las rutas del API Gateway definidas en la entrega 2.
+- Identificación de diferencias entre ambos: rutas de sesiones, ausencia de endpoint de autenticación y dependencias con los servicios Académico y Espacios.
+- Propuesta de los tres endpoints de la práctica: POST, GET por id y PATCH de solicitudes.
+- Creación de las carpetas `experimentos`, `data`, `analysis` y `docs/api`, e incorporación del contrato base.
+
+**Resultado:** contrato base incorporado y endpoints acordados con el responsable del microservicio.
+
+## 09/12/2026 — Adaptación del contrato y pruebas automatizadas en Postman
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:**
+
+- `9867dd3` — Adapta el contrato OpenAPI al alcance de la PE-U2 e incorpora autenticación y respuestas 403, 415 y 503.
+- `73f65e9` — Agrega colección y entorno de Postman con login JWT, pruebas de solicitudes y rechazo sin token.
+
+**Actividades realizadas:**
+
+- Adaptación del contrato al alcance de la práctica: eliminación de las rutas de sesiones de refuerzo y asistencia, incorporación del login del Gateway y de las respuestas 403, 415 y 503.
+- Validación del contrato en Swagger Editor sin errores.
+- Creación de la colección de Postman con obtención automática del token, pruebas de creación, consulta, cancelación, consulta inexistente y rechazo sin token o con token inválido.
+- Despliegue del sistema con Docker Compose y primera ejecución de la colección: 14 de 20 pruebas aprobadas.
+
+**Problemas resueltos:**
+
+- Docker Desktop no iniciaba porque la Plataforma de máquina virtual estaba desactivada. Se activaron VirtualMachinePlatform y WSL desde PowerShell como administrador y se reinició Windows.
+- El servicio Académico quedaba `unhealthy` porque las claves JWT del `.env` no estaban en Base64. Se generaron claves de 32 bytes en Base64 con PowerShell.
+
+**Resultado:** Contrato validado y colección funcionando contra el sistema contenerizado. Las 6 pruebas pendientes dependen de la operación PATCH y de la unificación del formato de errores.
