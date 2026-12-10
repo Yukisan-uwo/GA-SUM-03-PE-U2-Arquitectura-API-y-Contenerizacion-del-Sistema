@@ -1,8 +1,9 @@
-name: sgra-e2
+name: sgra-pe-u2
 
 services:
 
   postgres:
+    restart: unless-stopped
     image: postgres:17
 
     environment:
@@ -25,13 +26,14 @@ services:
       - sgra-datos
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sgra_admin -d postgres"]
+      test: ["CMD-SHELL", "PGCONNECT_TIMEOUT=2 PGPASSWORD=\"$${DB_REFUERZOS_PASSWORD}\" psql -h 127.0.0.1 -U refuerzos_user -d db_refuerzos -Atqc 'SELECT 1'"]
       interval: 5s
       timeout: 3s
       retries: 15
       start_period: 20s
 
   rabbitmq:
+    restart: unless-stopped
     image: rabbitmq:4.4.1
     hostname: rabbitmq
 
@@ -54,6 +56,7 @@ services:
       start_period: 30s
 
   servicio-academico:
+    restart: unless-stopped
     build:
       context: ./src/servicio-academico
     image: sgra/servicio-academico:e2-base
@@ -81,6 +84,7 @@ services:
       start_period: 30s
 
   servicio-refuerzos:
+    restart: unless-stopped
     build:
       context: ./src/servicio-refuerzos
     image: sgra/servicio-refuerzos:e2-base
@@ -113,6 +117,7 @@ services:
       start_period: 30s
 
   api-gateway:
+    restart: unless-stopped
     build:
       context: ./gateway
     image: sgra/api-gateway:e2
@@ -125,7 +130,7 @@ services:
       SGRA_DEMO_PASSWORD: ${SGRA_DEMO_PASSWORD:?Configurar .env}
 
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${SGRA_GATEWAY_PORT:-8080}:8080"
 
     depends_on:
       servicio-refuerzos:
@@ -141,6 +146,17 @@ services:
       retries: 5
       start_period: 30s
 
+  portainer:
+    image: portainer/portainer-ce:2.45.3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SGRA_PORTAINER_PORT:-9443}:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - datos-portainer:/data
+    networks:
+      - sgra-monitoreo
+
 networks:
   sgra-interna:
     driver: bridge
@@ -153,6 +169,10 @@ networks:
     driver: bridge
     internal: true
 
+  sgra-monitoreo:
+    driver: bridge
+
 volumes:
   datos-postgres:
   datos-rabbitmq:
+  datos-portainer:
