@@ -147,6 +147,34 @@ class SolicitudesRepositorio {
                 .query(this::mapear)
                 .optional();
     }
+    
+    Optional<Solicitud> buscarParaActualizar(long id) {
+        return jdbc.sql(
+            CONSULTA + " WHERE s.id = ? FOR UPDATE OF s")
+            .param(id)
+            .query(this::mapear)
+            .optional();
+    }
+
+    Solicitud actualizarEstado(
+        long id,
+        String estado,
+        String comentario) {
+
+    jdbc.sql("""
+            UPDATE solicitudes_refuerzo
+            SET estado = :estado,
+                comentario = :comentario,
+                fecha_modificacion = CURRENT_TIMESTAMP
+            WHERE id = :id
+            """)
+            .param("estado", estado)
+            .param("comentario", comentario, java.sql.Types.VARCHAR)
+            .param("id", id)
+            .update();
+
+        return buscar(id).orElseThrow();
+    }
 
     Pagina listar(
             long cuenta,

@@ -17,6 +17,19 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
+import java.time.Instant;
+import java.util.Map;
+import java.io.IOException;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+
+import tools.jackson.databind.ObjectMapper;
+
 @Configuration
 @Profile("poc")
 class SeguridadRefuerzos {
@@ -48,39 +61,97 @@ class SeguridadRefuerzos {
     }
 
     @Bean
-    SecurityFilterChain seguridad(HttpSecurity http) throws Exception {
+    SecurityFilterChain seguridad(
+            HttpSecurity http,
+            ObjectMapper json) throws Exception {
+
         var roles = new JwtGrantedAuthoritiesConverter();
+
         roles.setAuthoritiesClaimName("roles");
         roles.setAuthorityPrefix("ROLE_");
+
         var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
 
+        AuthenticationEntryPoint noAutenticado =
+                (request, response, exception) -> {
+
+                    response.setHeader(
+                            "WWW-Authenticate", "Bearer");
+
+                    responderError(
+                            json, request, response,
+                            HttpStatus.UNAUTHORIZED,
+                            "Token ausente o inválido");
+                };
+
+        AccessDeniedHandler accesoDenegado =
+                (request, response, exception) ->
+                        responderError(
+                                json, request, response,
+                                HttpStatus.FORBIDDEN,
+                                "Permisos insuficientes");
+
         return http.csrf(csrf -> csrf.disable())
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS))
+
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/api/demo/asignaturas/*").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/solicitudes", "/api/v1/solicitudes/*")
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/actuator/health",
+                                "/api/demo/asignaturas/*")
+                        .permitAll()
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/solicitudes")
+                        .hasAnyRole("ESTUDIANTE", "DOCENTE")
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/solicitudes",
+                                "/api/v1/solicitudes/*")
                         .hasRole("ESTUDIANTE")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/solicitudes").hasRole("ESTUDIANTE")
+
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/solicitudes")
+                        .hasRole("ESTUDIANTE")
+
+                        .requestMatchers(HttpMethod.PATCH,
+                                "/api/v1/solicitudes/*")
+                        .hasAnyRole("ESTUDIANTE", "DOCENTE")
+
                         .anyRequest().denyAll())
-                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(converter))
-                        .authenticationEntryPoint((request, response, error) -> {
-                            response.setStatus(401);
-                            response.setHeader("WWW-Authenticate", "Bearer");
-                            response.setContentType("application/problem+json");
-                            response.getWriter()
-                                    .write("""
-                                            {"type":"about:blank","title":"No autenticado","status":401,"codigo":"NO_AUTENTICADO"}
-                                            """);
-                        })
-                        .accessDeniedHandler((request, response, error) -> {
-                            response.setStatus(403);
-                            response.setContentType("application/problem+json");
-                            response.getWriter()
-                                    .write("""
-                                            {"type":"about:blank","title":"Acceso denegado","status":403,"codigo":"ACCESO_DENEGADO"}
-                                            """);
-                        }))
+
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(noAutenticado)
+                        .accessDeniedHandler(accesoDenegado))
+
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(converter))
+                        .authenticationEntryPoint(noAutenticado)
+                        .accessDeniedHandler(accesoDenegado))
+
                 .build();
+    }
+    private static void responderError(
+            ObjectMapper json,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            HttpStatus estado,
+            String mensaje) throws IOException {
+
+        response.setStatus(estado.value());
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+
+        json.writeValue(response.getOutputStream(), Map.of(
+                "timestamp", Instant.now().toString(),
+                "status", estado.value(),
+                "error", estado.getReasonPhrase(),
+                "message", mensaje,
+                "path", request.getRequestURI()));
     }
 }

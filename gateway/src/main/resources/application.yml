@@ -53,6 +53,12 @@ spring:
                 - Path=/api/v1/solicitudes/{solicitudId}
                 - Method=GET
 
+            - id: actualizar-solicitud
+              uri: ${SGRA_REFUERZOS_URL:http://127.0.0.1:18081}
+              predicates:
+                - Path=/api/v1/solicitudes/{solicitudId}
+                - Method=PATCH
+
 management:
   endpoints:
     web:

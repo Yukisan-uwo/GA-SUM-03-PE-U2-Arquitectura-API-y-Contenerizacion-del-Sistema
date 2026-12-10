@@ -17,6 +17,18 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.*;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import java.time.Instant;
+import java.util.Map;
+import java.io.IOException;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 public class SecurityConfig {
@@ -57,81 +69,102 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            ObjectMapper json) throws Exception {
 
-        JwtGrantedAuthoritiesConverter roles =
-                new JwtGrantedAuthoritiesConverter();
+        var roles = new JwtGrantedAuthoritiesConverter();
 
         roles.setAuthoritiesClaimName("roles");
         roles.setAuthorityPrefix("ROLE_");
 
-        JwtAuthenticationConverter converter =
-                new JwtAuthenticationConverter();
-
+        var converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);
 
-        http
-            .csrf(csrf -> csrf.disable())
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(
-                    SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(HttpMethod.GET,
-                    "/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.POST,
-                    "/api/v1/sesiones").permitAll()
-                .requestMatchers(HttpMethod.GET,
-                    "/api/v1/demo/asignaturas/*",
-                    "/api/v1/solicitudes",
-                    "/api/v1/solicitudes/*")
-                    .hasRole("ESTUDIANTE")
-                .requestMatchers(HttpMethod.POST,
-                    "/api/v1/solicitudes")
-                    .hasRole("ESTUDIANTE")
-                .anyRequest().denyAll())
-            .oauth2ResourceServer(oauth -> oauth
-                .jwt(jwt -> jwt
-                    .jwtAuthenticationConverter(converter))
-                .authenticationEntryPoint((request,
-                    response, exception) -> {
+        AuthenticationEntryPoint noAutenticado =
+                (request, response, exception) -> {
 
-                    response.setStatus(401);
                     response.setHeader(
-                        "WWW-Authenticate", "Bearer");
-                    response.setContentType(
-                        "application/problem+json");
+                            "WWW-Authenticate", "Bearer");
 
-                    response.getWriter().write("""
-                        {
-                          "type":"about:blank",
-                          "title":"No autenticado",
-                          "status":401,
-                          "detail":"Token ausente o invalido",
-                          "codigo":"NO_AUTENTICADO"
-                        }
-                        """);
-                })
-                .accessDeniedHandler((request,
-                    response, exception) -> {
+                    responderError(
+                            json, request, response,
+                            HttpStatus.UNAUTHORIZED,
+                            "Token ausente o inválido");
+                };
 
-                    response.setStatus(403);
-                    response.setContentType(
-                        "application/problem+json");
+        AccessDeniedHandler accesoDenegado =
+                (request, response, exception) ->
+                        responderError(
+                                json, request, response,
+                                HttpStatus.FORBIDDEN,
+                                "Permisos insuficientes");
 
-                    response.getWriter().write("""
-                        {
-                          "type":"about:blank",
-                          "title":"Acceso denegado",
-                          "status":403,
-                          "detail":"Permisos insuficientes",
-                          "codigo":"ACCESO_DENEGADO"
-                        }
-                        """);
-                }));
+        http.csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/actuator/health")
+                        .permitAll()
+
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/sesiones")
+                        .permitAll()
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/solicitudes")
+                        .hasAnyRole("ESTUDIANTE", "DOCENTE")
+
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/demo/asignaturas/*",
+                                "/api/v1/solicitudes",
+                                "/api/v1/solicitudes/*")
+                        .hasRole("ESTUDIANTE")
+
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/solicitudes")
+                        .hasRole("ESTUDIANTE")
+
+                        .requestMatchers(HttpMethod.PATCH,
+                                "/api/v1/solicitudes/*")
+                        .hasAnyRole("ESTUDIANTE", "DOCENTE")
+
+                        .anyRequest().denyAll())
+
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(noAutenticado)
+                        .accessDeniedHandler(accesoDenegado))
+
+                .oauth2ResourceServer(oauth -> oauth
+                        .jwt(jwt -> jwt
+                                .jwtAuthenticationConverter(converter))
+                        .authenticationEntryPoint(noAutenticado)
+                        .accessDeniedHandler(accesoDenegado));
+
         http.addFilterAfter(
-            new RateLimitFilter(),
-            AnonymousAuthenticationFilter.class);
+                new RateLimitFilter(json),
+                AnonymousAuthenticationFilter.class);
 
         return http.build();
+    }
+    private static void responderError(
+            ObjectMapper json,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            HttpStatus estado,
+            String mensaje) throws IOException {
+
+        response.setStatus(estado.value());
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+
+        json.writeValue(response.getOutputStream(), Map.of(
+                "timestamp", Instant.now().toString(),
+                "status", estado.value(),
+                "error", estado.getReasonPhrase(),
+                "message", mensaje,
+                "path", request.getRequestURI()));
     }
 }

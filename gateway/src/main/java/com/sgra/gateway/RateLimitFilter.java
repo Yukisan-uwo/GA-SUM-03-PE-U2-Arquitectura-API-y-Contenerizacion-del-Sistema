@@ -15,10 +15,18 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.time.Instant;
+import tools.jackson.databind.ObjectMapper;
+
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final long VENTANA_SEGUNDOS = 60;
     private final Map<String, Ventana> solicitudes = new HashMap<>();
+    private final ObjectMapper json;
+    
+    public RateLimitFilter(ObjectMapper json) {
+        this.json = json;
+    }
 
     private record Ventana(long vence, int cantidad) {}
 
@@ -79,36 +87,26 @@ public class RateLimitFilter extends OncePerRequestFilter {
             espera = comprobar(
                     "login:" + request.getRemoteAddr(), 5);
 
-        } else if ((consulta || registro)
-                && auth instanceof JwtAuthenticationToken
-                && auth.isAuthenticated()) {
+        }  else if ((consulta || registro || ("PATCH".equals(metodo) && ruta.startsWith("/api/v1/solicitudes/"))) && auth instanceof JwtAuthenticationToken && auth.isAuthenticated()) {
 
             espera = comprobar(
                     "usuario:" + auth.getName(), 60);
         }
 
         if (espera > 0) {
+                response.setStatus(429);
+                response.setHeader("Retry-After", String.valueOf(espera));
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
 
-            response.setStatus(429);
-            response.setHeader(
-                    "Retry-After", String.valueOf(espera));
+                json.writeValue(response.getOutputStream(), Map.of(
+                        "timestamp", Instant.now().toString(),
+                        "status", 429,
+                        "error", "Too Many Requests",
+                        "message", "Limite de solicitudes alcanzado",
+                        "path", ruta));
 
-            response.setContentType(
-                    "application/problem+json");
-
-            response.setCharacterEncoding("UTF-8");
-
-            response.getWriter().write("""
-                {
-                  "type":"about:blank",
-                  "title":"Too Many Requests",
-                  "status":429,
-                  "detail":"Limite de solicitudes alcanzado",
-                  "codigo":"LIMITE_SOLICITUDES"
-                }
-                """);
-
-            return;
+                return;
         }
 
         chain.doFilter(request, response);

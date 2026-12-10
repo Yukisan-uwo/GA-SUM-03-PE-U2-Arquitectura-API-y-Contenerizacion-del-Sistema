@@ -5,6 +5,10 @@ import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.net.http.HttpTimeoutException;
+import java.time.Instant;
+import java.util.Map;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -13,14 +17,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
-import java.util.Map;
 
 @RestControllerAdvice
 public class GatewayExceptionHandler {
 
     @ExceptionHandler(ResourceAccessException.class)
     public ResponseEntity<Map<String, Object>> accesoFallido(
-            ResourceAccessException excepcion) {
+            ResourceAccessException excepcion,
+            HttpServletRequest request) {
 
         Throwable causa = excepcion;
 
@@ -31,8 +35,8 @@ public class GatewayExceptionHandler {
 
                 return problema(
                         HttpStatus.GATEWAY_TIMEOUT,
-                        "TIMEOUT_GATEWAY",
-                        "Se agoto el tiempo de espera del servicio");
+                        "Se agoto el tiempo de espera del servicio",
+                        request);
             }
 
             if (causa instanceof ConnectException
@@ -41,8 +45,8 @@ public class GatewayExceptionHandler {
 
                 return problema(
                         HttpStatus.SERVICE_UNAVAILABLE,
-                        "SERVICIO_NO_DISPONIBLE",
-                        "El servicio solicitado no esta disponible");
+                        "El servicio solicitado no esta disponible",
+                        request);
             }
 
             causa = causa.getCause();
@@ -50,33 +54,33 @@ public class GatewayExceptionHandler {
 
         return problema(
                 HttpStatus.BAD_GATEWAY,
-                "RESPUESTA_DEPENDENCIA_INVALIDA",
-                "No se pudo completar la comunicacion");
+                "No se pudo completar la comunicacion",
+                request);
     }
 
     @ExceptionHandler(RestClientException.class)
     public ResponseEntity<Map<String, Object>> respuestaInvalida(
-            RestClientException excepcion) {
+            RestClientException excepcion,
+            HttpServletRequest request) {
 
         return problema(
                 HttpStatus.BAD_GATEWAY,
-                "RESPUESTA_DEPENDENCIA_INVALIDA",
-                "Error en la comunicacion con el servicio");
+                "Error en la comunicacion con el servicio",
+                request);
     }
 
     private ResponseEntity<Map<String, Object>> problema(
-        HttpStatus estado,
-        String codigo,
-        String detalle) {
+            HttpStatus estado,
+            String mensaje,
+            HttpServletRequest request) {
 
-    return ResponseEntity.status(estado)
-            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
-            .body(Map.of(
-                "type", "about:blank",
-                "title", estado.getReasonPhrase(),
-                "status", estado.value(),
-                "detail", detalle,
-                "codigo", codigo
-            ));
+        return ResponseEntity.status(estado)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of(
+                        "timestamp", Instant.now().toString(),
+                        "status", estado.value(),
+                        "error", estado.getReasonPhrase(),
+                        "message", mensaje,
+                        "path", request.getRequestURI()));
     }
 }

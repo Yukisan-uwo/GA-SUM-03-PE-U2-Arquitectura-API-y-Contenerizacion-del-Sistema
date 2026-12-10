@@ -79,3 +79,27 @@
 - El servicio Académico quedaba `unhealthy` porque las claves JWT del `.env` no estaban en Base64. Se generaron claves de 32 bytes en Base64 con PowerShell.
 
 **Resultado:** Contrato validado y colección funcionando contra el sistema contenerizado. Las 6 pruebas pendientes dependen de la operación PATCH y de la unificación del formato de errores.
+
+## 10/12/2026 — Implementación de PATCH y seguridad del API
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Implementación del endpoint PATCH para modificar el estado de las solicitudes.
+- Incorporación de un bloqueo de registros mediante FOR UPDATE para controlar modificaciones concurrentes.
+- Configuración de permisos y rutas en el API Gateway y Refuerzos.
+- Incorporación de cuentas de demostración para estudiantes y docentes.
+- Adaptación del formato de errores al contrato OpenAPI.
+- Ejecución de 18 pruebas unitarias y de contexto.
+- Verificación de la cancelación y aprobación de solicitudes mediante HTTP.
+- Comprobación del rechazo de peticiones sin token y del acceso a solicitudes ajenas.
+- Verificación de los cambios de estado y comentarios en PostgreSQL.
+
+**Problemas resueltos:**
+
+- Falta de enrutamiento y autorización para peticiones PATCH.
+- Diferencias entre el formato de errores del Gateway y el contrato TL-03.
+- Limitación de la autenticación a una única cuenta de demostración.
+
+**Resultado:** 18 pruebas aprobadas sin fallos ni errores. Se comprobó la cancelación y aprobación de solicitudes con HTTP 200, el rechazo sin token con HTTP 401 y la denegación del acceso a solicitudes ajenas con HTTP 403.

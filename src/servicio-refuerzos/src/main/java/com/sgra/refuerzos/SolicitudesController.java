@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.Set;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -46,6 +47,18 @@ class SolicitudesController {
                     "Campo no permitido: " + nombre);
         }
     }
+    record CambioEstado(
+        String estado,
+        String comentario) {
+
+        }
+        private static final Set<String> ESTADOS_MODIFICABLES =
+                Set.of(
+                        "APROBADA",
+                        "RECHAZADA",
+                        "OBSERVADA",
+                        "CANCELADA");
+
 
     private static final Map<String, Identidad> ESTUDIANTES = Map.of(
             "estudiante.demo", new Identidad(101, 501),
@@ -201,7 +214,84 @@ class SolicitudesController {
 
         return solicitud;
     }
+    
+    @PatchMapping(
+        value = "/{id}",
+        consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
+    public SolicitudesRepositorio.Solicitud actualizarEstadoSolicitud(
+            @AuthenticationPrincipal Jwt token,
+            @PathVariable("id") long id,
+            @RequestBody CambioEstado cambio) {
 
+        if (token == null) {
+            throw new ErrorSolicitud(
+                    HttpStatus.UNAUTHORIZED,
+                    "NO_AUTENTICADO",
+                    "Se requiere un token JWT válido");
+        }
+
+        if (id <= 0) {
+            throw invalida(
+                    "El identificador debe ser positivo");
+        }
+
+        if (cambio == null
+                || cambio.estado() == null
+                || !ESTADOS_MODIFICABLES.contains(cambio.estado())) {
+
+            throw invalida(
+                    "El estado solicitado no es válido");
+        }
+
+        if (cambio.comentario() != null
+                && !textoValido(cambio.comentario(), 500)) {
+
+            throw invalida(
+                    "El comentario debe contener entre 1 y 500 caracteres");
+        }
+
+        var solicitud = repositorio.buscarParaActualizar(id)
+                .orElseThrow(() -> noEncontrada(
+                        "No existe la solicitud indicada"));
+
+        var roles = token.getClaimAsStringList("roles");
+
+        boolean autorizado = false;
+
+        if ("CANCELADA".equals(cambio.estado())) {
+
+            if (roles != null && roles.contains("ESTUDIANTE")) {
+                autorizado = identidad(token).cuenta()
+                        == solicitud.solicitanteId();
+            }
+
+        } else {
+
+            autorizado = roles != null
+                    && roles.contains("DOCENTE")
+                    && "docente.demo".equals(token.getSubject())
+                    && solicitud.docenteId() == 8;
+        }
+
+        if (!autorizado) {
+            throw new ErrorSolicitud(
+                    HttpStatus.FORBIDDEN,
+                    "ACCESO_DENEGADO",
+                    "No tiene permiso para realizar esta transición");
+        }
+
+        if (!"PENDIENTE".equals(solicitud.estado())) {
+            throw invalida(
+                    "Solo se pueden modificar solicitudes pendientes");
+        }
+
+        return repositorio.actualizarEstado(
+                id,
+                cambio.estado(),
+                cambio.comentario());
+    }
+    
     @GetMapping
     @Transactional(
             readOnly = true,
@@ -212,7 +302,31 @@ class SolicitudesController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) Long asignaturaId) {
 
-        long cuenta = identidad(token).cuenta();
+        if (token == null) {
+            throw new ErrorSolicitud(
+                    HttpStatus.UNAUTHORIZED,
+                    "NO_AUTENTICADO",
+                    "Se requiere un token JWT válido");
+        }
+
+        var roles = token.getClaimAsStringList("roles");
+
+        boolean esDocente = roles != null
+                && roles.contains("DOCENTE");
+
+        long cuenta;
+
+        if (esDocente) {
+            if (!"docente.demo".equals(token.getSubject())) {
+                throw new ErrorSolicitud(
+                        HttpStatus.FORBIDDEN,
+                        "ACCESO_DENEGADO",
+                        "Docente no vinculado al sistema");
+            }
+            cuenta = 8L;
+        } else {
+            cuenta = identidad(token).cuenta();
+        }
 
         if (page < 0 || size < 1 || size > 100
                 || (asignaturaId != null && asignaturaId <= 0)) {
@@ -221,25 +335,46 @@ class SolicitudesController {
         }
 
         if (asignaturaId != null) {
+
             var correlacion = UUID.randomUUID();
             var periodo = academico.periodoVigente(correlacion);
 
-            var contexto = academico.contexto(
-                    identidad(token).academico(),
-                    asignaturaId,
-                    periodo,
-                    correlacion);
+            boolean accesible;
 
-            if (contexto.isEmpty()
-                    || !contexto.get().matricula().vigente()) {
+            if (esDocente) {
+                accesible = CUENTAS_ACADEMICAS.values()
+                        .stream()
+                        .anyMatch(estudianteId -> academico.contexto(
+                                estudianteId,
+                                asignaturaId,
+                                periodo,
+                                correlacion)
+                                .filter(datos ->
+                                        datos.matricula().vigente())
+                                .map(ClienteAcademico.Datos::asignacionDocente)
+                                .filter(docente -> docente.vigente())
+                                .map(docente -> DOCENTES.get(
+                                        docente.docente().id()))
+                                .filter(id -> id == cuenta)
+                                .isPresent());
+            } else {
+                accesible = academico.contexto(
+                        identidad(token).academico(),
+                        asignaturaId,
+                        periodo,
+                        correlacion)
+                        .filter(datos -> datos.matricula().vigente())
+                        .isPresent();
+            }
 
+            if (!accesible) {
                 throw noEncontrada(
                         "La asignatura no existe o no es accesible");
             }
         }
 
         return repositorio.listar(
-                cuenta, false, page, size, asignaturaId);
+                cuenta, esDocente, page, size, asignaturaId);
     }
 
     @GetMapping("/opciones-academicas")

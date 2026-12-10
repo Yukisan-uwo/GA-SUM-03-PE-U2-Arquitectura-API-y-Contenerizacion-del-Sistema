@@ -128,6 +128,8 @@ services:
       SGRA_REFUERZOS_URL: "http://servicio-refuerzos:8081"
       SGRA_JWT_SECRET: ${SGRA_JWT_SECRET:?Configurar .env}
       SGRA_DEMO_PASSWORD: ${SGRA_DEMO_PASSWORD:?Configurar .env}
+      SGRA_AISLAMIENTO_PASSWORD: ${SGRA_AISLAMIENTO_PASSWORD:-}
+      SGRA_DOCENTE_PASSWORD: ${SGRA_DOCENTE_PASSWORD:-}
 
     ports:
       - "127.0.0.1:${SGRA_GATEWAY_PORT:-8080}:8080"
