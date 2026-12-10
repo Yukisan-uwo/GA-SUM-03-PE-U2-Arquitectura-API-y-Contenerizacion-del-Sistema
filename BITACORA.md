@@ -28,12 +28,16 @@
 - Adaptación de los métodos de creación y consulta al formato JSON del contrato.
 - Incorporación de validaciones de matrícula, período académico y participantes.
 - Actualización y ejecución de las pruebas unitarias.
+- Construcción y despliegue del sistema mediante Docker Compose.
+- Verificación de las migraciones V1 y V2 en PostgreSQL.
+- Creación de una solicitud grupal mediante HTTP POST, obteniendo el código 201.
+- Consulta de la solicitud registrada mediante HTTP GET, obteniendo el código 200.
 
 **Problemas resueltos:**
 
 - Diferencias entre los campos del contrato y el modelo de persistencia original.
 - Integración de los cambios locales con los avances de infraestructura del equipo mediante Git rebase.
 
-**Resultado:** 10 pruebas aprobadas, sin fallos ni errores. Queda pendiente comprobar la migración en PostgreSQL y ejecutar las peticiones HTTP sobre el sistema contenerizado.
+**Resultado:** 10 pruebas aprobadas sin fallos ni errores, seis contenedores en ejecución y migraciones V1 y V2 aplicadas correctamente. Se comprobó la creación y consulta de una solicitud grupal mediante peticiones HTTP autenticadas.
 
 **Commit:** [aa28ac4](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/aa28ac45724d1f723e3a9ac941c06354e57ebf2e)
