@@ -2,14 +2,13 @@ package com.sgra.refuerzos;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -17,29 +16,77 @@ import org.springframework.stereotype.Repository;
 @Repository
 @Profile("poc")
 class SolicitudesRepositorio {
-    record Horario(LocalDate fecha,
-            @JsonFormat(pattern = "HH:mm:ss") LocalTime horaInicio,
-            @JsonFormat(pattern = "HH:mm:ss") LocalTime horaFin) {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    record Solicitud(
+            long id,
+            long solicitanteId,
+            long asignaturaId,
+            long periodoId,
+            long docenteId,
+            String tema,
+            String motivo,
+            List<Long> participantes,
+            String estado,
+            OffsetDateTime fechaCreacion,
+            String comentario) {
     }
 
-    record Solicitud(long id, long solicitanteId, long asignaturaId, long docenteId, String motivo,
-            String tipoSesion, String modalidadPreferida, Horario horarioPreferencia, String estado,
-            OffsetDateTime fechaSolicitud) {
+    record Nueva(
+            long solicitante,
+            long estudianteAcademico,
+            long asignatura,
+            long periodo,
+            long docente,
+            long docenteAcademico,
+            String tema,
+            String motivo,
+            List<Long> participantes) {
     }
 
-    record Nueva(long solicitante, long estudianteAcademico, long asignatura, long periodo, long docente,
-            long docenteAcademico, String motivo, String modalidad, Horario horario) {
+    record Paginacion(
+            int page,
+            int size,
+            long totalElements,
+            long totalPages) {
     }
 
-    record Pagina(List<Solicitud> content, int page, int size, long totalElements, long totalPages) {
+    record Pagina(
+            List<Solicitud> items,
+            Paginacion paginacion) {
     }
 
     private final JdbcClient jdbc;
+
+    private static final String CONSULTA = """
+            SELECT s.*,
+                ARRAY(
+                    SELECT p.estudiante_id
+                    FROM solicitud_participantes p
+                    WHERE p.solicitud_id = s.id
+                    ORDER BY p.estudiante_id
+                ) AS participantes
+            FROM solicitudes_refuerzo s
+            """;
+
     private static final String FILTROS = """
-            WHERE solicitante_id = :solicitante
-              AND (CAST(:estado AS text) IS NULL OR estado = :estado)
-              AND (CAST(:asignatura AS bigint) IS NULL OR asignatura_id = :asignatura)
-              AND (CAST(:tipo AS text) IS NULL OR tipo_sesion = :tipo)
+            WHERE (
+                (:esDocente = true AND s.docente_id = :cuenta)
+                OR
+                (:esDocente = false AND (
+                    s.solicitante_id = :cuenta
+                    OR EXISTS (
+                        SELECT 1
+                        FROM solicitud_participantes p
+                        WHERE p.solicitud_id = s.id
+                          AND p.estudiante_id = :cuenta
+                    )
+                ))
+            )
+            AND (
+                CAST(:asignatura AS bigint) IS NULL
+                OR s.asignatura_id = :asignatura
+            )
             """;
 
     SolicitudesRepositorio(JdbcClient jdbc) {
@@ -47,53 +94,147 @@ class SolicitudesRepositorio {
     }
 
     Solicitud insertar(Nueva nueva) {
-        return jdbc.sql("""
-                INSERT INTO solicitudes_refuerzo (solicitante_id, estudiante_academico_id, asignatura_id,
-                    periodo_academico_id, docente_id, docente_academico_id, motivo, tipo_sesion,
-                    modalidad_preferida, fecha_preferencia, hora_inicio, hora_fin)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 'INDIVIDUAL', ?, ?, ?, ?) RETURNING *
-                """).params(nueva.solicitante(), nueva.estudianteAcademico(), nueva.asignatura(), nueva.periodo(),
-                nueva.docente(), nueva.docenteAcademico(), nueva.motivo(), nueva.modalidad(), nueva.horario().fecha(),
-                nueva.horario().horaInicio(), nueva.horario().horaFin())
-                .query(this::mapear).single();
-    }
 
-    void guardarEvento(UUID mensaje, long solicitud, UUID correlacion, String json) {
-        jdbc.sql("""
-                INSERT INTO outbox_refuerzos (mensaje_id, solicitud_id, correlacion_id, exchange, routing_key, mensaje)
-                VALUES (?, ?, ?, 'sgra.events', 'solicitud.registrada', CAST(? AS jsonb))
-                """).params(mensaje, solicitud, correlacion, json).update();
+        String tipoSesion = nueva.participantes().size() > 1
+                ? "GRUPAL" : "INDIVIDUAL";
+
+        long id = jdbc.sql("""
+                INSERT INTO solicitudes_refuerzo (
+                    solicitante_id,
+                    estudiante_academico_id,
+                    asignatura_id,
+                    periodo_academico_id,
+                    docente_id,
+                    docente_academico_id,
+                    tema,
+                    motivo,
+                    tipo_sesion,
+                    modalidad_preferida
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'SIN_PREFERENCIA')
+                RETURNING id
+                """)
+                .params(
+                        nueva.solicitante(),
+                        nueva.estudianteAcademico(),
+                        nueva.asignatura(),
+                        nueva.periodo(),
+                        nueva.docente(),
+                        nueva.docenteAcademico(),
+                        nueva.tema(),
+                        nueva.motivo(),
+                        tipoSesion)
+                .query(Long.class)
+                .single();
+
+        for (Long participante : nueva.participantes()) {
+            jdbc.sql("""
+                    INSERT INTO solicitud_participantes (
+                        solicitud_id, estudiante_id
+                    )
+                    VALUES (?, ?)
+                    """)
+                    .params(id, participante)
+                    .update();
+        }
+
+        return buscar(id).orElseThrow();
     }
 
     Optional<Solicitud> buscar(long id) {
-        return jdbc.sql("SELECT * FROM solicitudes_refuerzo WHERE id = ?")
-                .param(id).query(this::mapear).optional();
+        return jdbc.sql(CONSULTA + " WHERE s.id = ?")
+                .param(id)
+                .query(this::mapear)
+                .optional();
     }
 
-    Pagina listar(long solicitante, int page, int size, String estado, Long asignatura, String tipo,
-            String columna, String direccion) {
-        long total = filtros("SELECT count(*) FROM solicitudes_refuerzo " + FILTROS, solicitante, estado, asignatura,
-                tipo)
-                .query(Long.class).single();
-        var filas = filtros("SELECT * FROM solicitudes_refuerzo " + FILTROS
-                + " ORDER BY " + columna + " " + direccion + ", id " + direccion + " LIMIT :size OFFSET :offset",
-                solicitante, estado, asignatura, tipo).param("size", size).param("offset", (long) page * size)
-                .query(this::mapear).list();
-        return new Pagina(filas, page, size, total, Math.ceilDiv(total, size));
+    Pagina listar(
+            long cuenta,
+            boolean esDocente,
+            int page,
+            int size,
+            Long asignatura) {
+
+        long total = filtros(
+                "SELECT count(*) FROM solicitudes_refuerzo s "
+                        + FILTROS,
+                cuenta, esDocente, asignatura)
+                .query(Long.class)
+                .single();
+
+        var solicitudes = filtros(
+                CONSULTA + FILTROS
+                        + " ORDER BY s.id DESC"
+                        + " LIMIT :size OFFSET :offset",
+                cuenta, esDocente, asignatura)
+                .param("size", size)
+                .param("offset", (long) page * size)
+                .query(this::mapear)
+                .list();
+
+        return new Pagina(
+                solicitudes,
+                new Paginacion(
+                        page,
+                        size,
+                        total,
+                        Math.ceilDiv(total, size)));
     }
 
-    private JdbcClient.StatementSpec filtros(String sql, long solicitante, String estado, Long asignatura,
-            String tipo) {
-        return jdbc.sql(sql).param("solicitante", solicitante).param("estado", estado)
-                .param("asignatura", asignatura).param("tipo", tipo);
+    void guardarEvento(
+            UUID mensaje,
+            long solicitud,
+            UUID correlacion,
+            String json) {
+
+        jdbc.sql("""
+                INSERT INTO outbox_refuerzos (
+                    mensaje_id,
+                    solicitud_id,
+                    correlacion_id,
+                    exchange,
+                    routing_key,
+                    mensaje
+                )
+                VALUES (?, ?, ?, 'sgra.events',
+                        'solicitud.registrada', CAST(? AS jsonb))
+                """)
+                .params(mensaje, solicitud, correlacion, json)
+                .update();
     }
 
-    private Solicitud mapear(ResultSet fila, int indice) throws SQLException {
-        var horario = new Horario(fila.getObject("fecha_preferencia", LocalDate.class),
-                fila.getObject("hora_inicio", LocalTime.class), fila.getObject("hora_fin", LocalTime.class));
-        return new Solicitud(fila.getLong("id"), fila.getLong("solicitante_id"), fila.getLong("asignatura_id"),
-                fila.getLong("docente_id"), fila.getString("motivo"), fila.getString("tipo_sesion"),
-                fila.getString("modalidad_preferida"), horario, fila.getString("estado"),
-                fila.getObject("fecha_solicitud", OffsetDateTime.class));
+    private JdbcClient.StatementSpec filtros(
+            String sql,
+            long cuenta,
+            boolean esDocente,
+            Long asignatura) {
+
+        return jdbc.sql(sql)
+                .param("cuenta", cuenta)
+                .param("esDocente", esDocente)
+                .param("asignatura", asignatura);
+    }
+
+    private Solicitud mapear(ResultSet fila, int indice)
+            throws SQLException {
+
+        var participantes = Arrays.stream(
+                (Object[]) fila.getArray("participantes").getArray())
+                .map(valor -> ((Number) valor).longValue())
+                .toList();
+
+        return new Solicitud(
+                fila.getLong("id"),
+                fila.getLong("solicitante_id"),
+                fila.getLong("asignatura_id"),
+                fila.getLong("periodo_academico_id"),
+                fila.getLong("docente_id"),
+                fila.getString("tema"),
+                fila.getString("motivo"),
+                participantes,
+                fila.getString("estado"),
+                fila.getObject(
+                        "fecha_solicitud", OffsetDateTime.class),
+                fila.getString("comentario"));
     }
 }
