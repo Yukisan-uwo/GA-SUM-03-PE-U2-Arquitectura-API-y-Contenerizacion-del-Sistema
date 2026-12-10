@@ -1,0 +1,444 @@
+{
+  "info": {
+    "_postman_id": "4d7f5d61-d99b-415d-bd8a-54640752a408",
+    "name": "SGRA Refuerzos — PE-U2",
+    "description": "Pruebas del microservicio Refuerzos contenerizado, a través del API Gateway (docker compose). Ejecutar las carpetas en orden: 00 obtiene el token, 01 crea, consulta y cancela una solicitud, 02 comprueba el rechazo sin token.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Autenticación",
+      "item": [
+        {
+          "name": "Iniciar sesión (obtener JWT)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"{{contrasena}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            },
+            "description": "Ruta pública del API Gateway. Guarda el token en la variable de entorno token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9204e47d-db02-45e5-a271-818d79791dd5",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta tiene accessToken, tokenType y expiresIn\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaToken\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token\", pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Solicitudes",
+      "item": [
+        {
+          "name": "Crear solicitud (POST 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 15,\n  \"periodoId\": 701,\n  \"docenteId\": 8,\n  \"tema\": \"Recursividad y análisis de complejidad\",\n  \"motivo\": \"Se requiere reforzar el cálculo de complejidad de algoritmos recursivos.\",\n  \"participantes\": [\n    101,\n    102\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "90dc0bf0-a39e-4570-9dd3-aee4e0069f39",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Incluye el encabezado Location\", function () {",
+                  "    pm.response.to.have.header(\"Location\");",
+                  "    pm.expect(pm.response.headers.get(\"Location\")).to.match(/^\\/api\\/v1\\/solicitudes\\/\\d+$/);",
+                  "});",
+                  "pm.test(\"La solicitud cumple el esquema del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaSolicitud\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "pm.test(\"La solicitud nueva queda PENDIENTE\", function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql(\"PENDIENTE\");",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(\"solicitudId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar solicitud por id (GET 200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9d34abc2-74d3-4249-973e-e313f3ca51d9",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La solicitud cumple el esquema del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaSolicitud\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "pm.test(\"Devuelve la solicitud creada\", function () {",
+                  "    pm.expect(pm.response.json().id).to.eql(Number(pm.environment.get(\"solicitudId\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar solicitud (PATCH 200)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"comentario\": \"El estudiante resolvió sus dudas antes de la sesión.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "8eeae557-9b7e-4004-8f29-527ffaed5f1a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La solicitud cumple el esquema del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaSolicitud\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "pm.test(\"El estado cambia a CANCELADA y guarda el comentario\", function () {",
+                  "    const solicitud = pm.response.json();",
+                  "    pm.expect(solicitud.estado).to.eql(\"CANCELADA\");",
+                  "    pm.expect(solicitud.comentario).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar solicitud inexistente (GET 404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "65149088-b966-45aa-8d51-f85d4bb3de73",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Seguridad",
+      "item": [
+        {
+          "name": "Consultar sin token (GET 401)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            },
+            "description": "Petición sin encabezado Authorization; el Gateway debe rechazarla."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d1650e2a-c668-4269-a107-b5ebb9f89ecb",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear sin token (POST 401)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 15,\n  \"periodoId\": 701,\n  \"docenteId\": 8,\n  \"tema\": \"Prueba sin token\",\n  \"motivo\": \"Debe ser rechazada.\",\n  \"participantes\": [\n    101\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7989273e-f0d2-4fc4-8e5b-b0479f224852",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar con token inválido (GET 401)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "token.invalido.firma",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ee2520f6-d5b4-4567-a274-eb8af423c4b4",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "esquemaSolicitud",
+      "value": "{\"type\": \"object\", \"required\": [\"id\", \"solicitanteId\", \"asignaturaId\", \"periodoId\", \"docenteId\", \"tema\", \"motivo\", \"participantes\", \"estado\", \"fechaCreacion\"], \"properties\": {\"id\": {\"type\": \"integer\", \"minimum\": 1}, \"solicitanteId\": {\"type\": \"integer\", \"minimum\": 1}, \"asignaturaId\": {\"type\": \"integer\", \"minimum\": 1}, \"periodoId\": {\"type\": \"integer\", \"minimum\": 1}, \"docenteId\": {\"type\": \"integer\", \"minimum\": 1}, \"tema\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 200}, \"motivo\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 1000}, \"participantes\": {\"type\": \"array\", \"minItems\": 1, \"uniqueItems\": true, \"items\": {\"type\": \"integer\", \"minimum\": 1}}, \"estado\": {\"type\": \"string\", \"enum\": [\"PENDIENTE\", \"APROBADA\", \"RECHAZADA\", \"OBSERVADA\", \"CANCELADA\"]}, \"fechaCreacion\": {\"type\": \"string\"}, \"comentario\": {\"type\": [\"string\", \"null\"]}}}"
+    },
+    {
+      "key": "esquemaError",
+      "value": "{\"type\": \"object\", \"required\": [\"timestamp\", \"status\", \"error\", \"message\", \"path\"], \"properties\": {\"timestamp\": {\"type\": \"string\"}, \"status\": {\"type\": \"integer\"}, \"error\": {\"type\": \"string\"}, \"message\": {\"type\": \"string\"}, \"path\": {\"type\": \"string\"}}}"
+    },
+    {
+      "key": "esquemaToken",
+      "value": "{\"type\": \"object\", \"required\": [\"accessToken\", \"tokenType\", \"expiresIn\"], \"properties\": {\"accessToken\": {\"type\": \"string\", \"minLength\": 1}, \"tokenType\": {\"type\": \"string\", \"enum\": [\"Bearer\"]}, \"expiresIn\": {\"type\": \"integer\"}}}"
+    }
+  ]
+}
