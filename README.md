@@ -26,9 +26,37 @@ Se utiliza como punto de partida la implementación correspondiente a la entrega
 
 ## Levantar la infraestructura
 
-Abre PowerShell en la raíz del repositorio con Docker Desktop en modo de contenedores Linux. Si acabas de clonar el repositorio, ejecuta `Copy-Item .env.example .env`, abre `.env` y cambia los valores de ejemplo. Usa claves distintas para el JWT del Gateway y el JWT interno.
+Abrir PowerShell 7 en la raíz del repositorio con Docker Desktop en modo de contenedores Linux.
 
-Valida la configuración y levanta los servicios.
+Si es la primera ejecución, crear el archivo de configuración:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abrir `.env` y reemplazar los valores de ejemplo por contraseñas propias. Las variables `SGRA_JWT_SECRET` y `SGRA_INTERNO_JWT_SECRET` requieren claves distintas, codificadas en Base64 y de al menos 32 bytes.
+
+Para generar cada clave, ejecutar en PowerShell:
+
+```powershell
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Ejecutar el comando dos veces y asignar cada resultado a su variable correspondiente. El archivo `.env` no debe subirse al repositorio.
+
+### Cuentas de demostración
+
+| Usuario | Rol | Variable de contraseña |
+|---|---|---|
+| `estudiante.demo` | ESTUDIANTE | `SGRA_DEMO_PASSWORD` |
+| `estudiante.aislamiento.demo` | ESTUDIANTE | `SGRA_AISLAMIENTO_PASSWORD` |
+| `docente.demo` | DOCENTE | `SGRA_DOCENTE_PASSWORD` |
+
+Las dos cuentas adicionales se habilitan al configurar sus respectivas contraseñas en `.env`. Permiten comprobar el aislamiento entre estudiantes y la autorización para modificar el estado de las solicitudes.
+
+### Despliegue de los contenedores
+
+Validar la configuración y levantar los servicios:
 
 ```powershell
 docker compose config --quiet
@@ -36,11 +64,32 @@ docker compose up -d --build --wait --wait-timeout 240
 docker compose ps
 ```
 
-Con los puertos de ejemplo, comprueba el Gateway con `curl.exe -i http://127.0.0.1:8080/actuator/health`. La respuesta esperada es `HTTP 200` con `"status":"UP"`. Portainer se abre en `https://localhost:9443`.
+Con los puertos de ejemplo, comprobar el estado del API Gateway:
 
-En la prueba en Windows, el puerto `9443` no estaba disponible. El Gateway se publicó en `18080` y Portainer en `19443`. Para cambiar los puertos en otro equipo, ajusta `SGRA_GATEWAY_PORT` o `SGRA_PORTAINER_PORT` en `.env`, vuelve a ejecutar `docker compose up -d` y revisa la columna `PORTS` de `docker compose ps`.
+```powershell
+curl.exe -i http://127.0.0.1:8080/actuator/health
+```
 
-La comprobación de PostgreSQL abre una conexión a `db_refuerzos` con el usuario de Refuerzos. Compose espera a que PostgreSQL y Académico estén saludables antes de iniciar Refuerzos. El Gateway espera a Refuerzos. Las redes de datos y mensajería son internas y los datos de PostgreSQL, RabbitMQ y Portainer quedan en volúmenes.
+La respuesta esperada es HTTP 200 con `"status":"UP"`.
+
+Portainer se encuentra disponible en:
+
+https://localhost:9443
+
+Si los puertos están ocupados, modificar `SGRA_GATEWAY_PORT` o `SGRA_PORTAINER_PORT` en `.env`. Durante una prueba en Windows se utilizaron los puertos 18080 para el Gateway y 19443 para Portainer debido a conflictos con los puertos predeterminados.
+
+Después de modificar los puertos, ejecutar:
+
+```powershell
+docker compose up -d
+docker compose ps
+```
+
+La columna `PORTS` muestra los puertos publicados.
+
+La comprobación de salud de PostgreSQL establece una conexión con `db_refuerzos` utilizando el usuario de Refuerzos. Docker Compose espera a que PostgreSQL y Académico estén saludables antes de iniciar Refuerzos, mientras que el API Gateway espera a Refuerzos.
+
+Las redes de datos y mensajería son internas. PostgreSQL, RabbitMQ y Portainer utilizan volúmenes para conservar sus datos.
 
 ### Primer acceso a Portainer
 
