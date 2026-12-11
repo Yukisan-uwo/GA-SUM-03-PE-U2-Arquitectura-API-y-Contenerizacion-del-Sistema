@@ -1,0 +1,66 @@
+\section{Implementación}
+
+\subsection{Dockerfile del microservicio}
+% Responsable: Mario. Fragmentos breves del Dockerfile explicados línea por
+% línea: etapas, imagen base con versión fija, usuario no root, caché de
+% dependencias, .dockerignore y healthcheck.
+\pendiente{decisiones principales del Dockerfile}
+
+% Ejemplo de fragmento:
+% \begin{lstlisting}[caption={Etapa de ejecución del Dockerfile de Refuerzos.}]
+% FROM eclipse-temurin:21-jre
+% \end{lstlisting}
+
+\subsection{Orquestación con Docker Compose}
+% Responsable: Joseph. Servicios, redes, volumen de PostgreSQL, depends_on
+% con service_healthy, política de reinicio, variables del .env y Portainer.
+\pendiente{decisiones principales del docker-compose.yml}
+
+\subsection{Balanceo y escalado}
+% Responsable: Roger. Configuración del balanceador y de las réplicas.
+\pendiente{configuración del balanceador y de las réplicas}
+
+\subsection{Correspondencia con el contrato OpenAPI}
+% Responsable: Mera.
+\pendiente{explicación de las adaptaciones del contrato de FORM-TL-03}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Correspondencia entre las operaciones del contrato y su implementación.}
+\label{tab:correspondencia}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.4cm}c>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Método} & \textbf{Ruta} & \textbf{Éxito} & \textbf{Implementación} & \textbf{Respuestas de error documentadas} \\
+\midrule
+POST & \path|/api/v1/sesiones| & 200 & \path|AuthController.iniciarSesion| (Gateway) & 400, 401, 429, 500 \\
+POST & \path|/api/v1/solicitudes| & 201 & \path|SolicitudesController.crearSolicitudRefuerzo| & 400, 401, 403, 404, 415, 429, 500, 502, 503, 504 \\
+GET & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.consultarSolicitudRefuerzo| & 400, 401, 403, 404, 429, 500, 502, 503, 504 \\
+PATCH & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.actualizarEstadoSolicitud| & 400, 401, 403, 404, 415, 429, 500, 502, 503, 504 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pruebas automatizadas en Postman}
+% Responsable: Mera.
+\pendiente{descripción de la colección, el entorno y el resultado de la ejecución}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Pruebas de la colección de Postman ejecutadas contra el sistema contenerizado.}
+\label{tab:postman}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Carpeta} & \textbf{Peticiones} & \textbf{Comprobaciones} \\
+\midrule
+00 Autenticación & Inicio de sesión de las cuentas \texttt{estudiante.demo}, \texttt{estudiante.aislamiento.demo} y \texttt{docente.demo} & Código 200 y esquema del token \\
+01 Solicitudes & Creación, consulta por id, cancelación y consulta de un id inexistente & Códigos 201, 200, 200 y 404; encabezado \texttt{Location}; esquema de la solicitud; estados \texttt{PENDIENTE} y \texttt{CANCELADA} \\
+02 Seguridad & Consulta y creación sin token; consulta con token inválido & Código 401 con el formato de error del contrato \\
+03 Acceso ajeno & Consulta y cancelación de una solicitud ajena con la segunda cuenta de estudiante & Código 403 con el formato de error del contrato \\
+04 Aprobación docente & Aprobación por el docente y segundo cambio sobre la misma solicitud & Códigos 200 y 400; estado \texttt{APROBADA} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\pendiente{captura de la ejecución con las 35 pruebas aprobadas (evidencias/postman/03-coleccion-completa-aprobada.png)}

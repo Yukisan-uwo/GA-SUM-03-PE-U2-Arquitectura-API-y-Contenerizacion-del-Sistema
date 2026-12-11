@@ -1,0 +1,98 @@
+% =====================================================================
+% GA-SUM-03 / PE-U2 — Informe de la práctica experimental
+% Responsable de integrar y compilar: Mera.
+%
+% REGLAS DEL EQUIPO PARA NO PISARSE:
+%   - Cada apartado está en su propio archivo dentro de secciones/.
+%   - Escribe SOLO en el bloque que tiene tu nombre. Borra el
+%     \pendiente{...} cuando redactes tu parte.
+%   - Este main.tex y referencias.bib los toca solo Mera.
+%   - Las tablas y gráficos de resultados NO se escriben a mano: salen de
+%     analysis/analizar_resultados.py y se insertan con \tablagenerada y
+%     \figuragenerada.
+%   - Antes de editar: git pull. Al terminar: git add, git commit, git push.
+%
+% Compilación, desde la carpeta docs/:
+%   pdflatex main
+%   biber main
+%   pdflatex main
+%   pdflatex main
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\addbibresource{referencias.bib}
+\graphicspath{{figuras/}{../analysis/figuras/}}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% Marca visible de lo que falta redactar. Se elimina al completar.
+\newcommand{\pendiente}[1]{\textcolor{red}{\textit{Pendiente: #1.}}}
+
+% Inserta una tabla generada por el script de análisis. Si todavía no se
+% ejecutó el script, muestra un aviso en lugar de romper la compilación.
+\newcommand{\tablagenerada}[1]{%
+  \IfFileExists{../analysis/tablas/#1.tex}%
+    {\input{../analysis/tablas/#1.tex}}%
+    {\pendiente{ejecutar analysis/analizar\_resultados.py para generar la tabla \texttt{\detokenize{#1}}}}}
+
+% Inserta una figura generada por el script de análisis.
+% Uso: \figuragenerada{nombre}{leyenda}{etiqueta}
+\newcommand{\figuragenerada}[3]{%
+  \IfFileExists{../analysis/figuras/#1.pdf}%
+    {\begin{figure}[H]
+       \centering
+       \includegraphics[width=0.9\linewidth]{#1.pdf}
+       \caption{#2}
+       \label{#3}
+     \end{figure}}%
+    {\pendiente{ejecutar analysis/analizar\_resultados.py para generar la figura \texttt{\detokenize{#1}}}}}
+
+% Fragmentos de código del Dockerfile y del docker-compose.yml.
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ó}{{\'O}}1
+}
+
+\begin{document}
+
+\input{secciones/00-caratula}
+\tableofcontents
+\clearpage
+
+\input{secciones/01-objetivos-hipotesis}
+\input{secciones/02-arquitectura}
+\input{secciones/03-implementacion}
+\input{secciones/04-protocolo}
+\input{secciones/05-resultados}
+\input{secciones/06-discusion}
+\input{secciones/07-conceptos}
+\input{secciones/08-conclusiones}
+\input{secciones/09-aportes}
+\input{secciones/10-uso-ia}
+
+\printbibliography[heading=bibintoc,title={Referencias}]
+
+\end{document}
