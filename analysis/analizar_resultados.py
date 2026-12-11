@@ -15,6 +15,7 @@ Salidas:
 """
 
 from pathlib import Path
+from urllib.parse import urlparse
 import sys
 
 import matplotlib
@@ -254,7 +255,7 @@ def analizar_b2():
                                .fillna("sin dato"))
                   .groupby(["endpoint", "codigo", "estado_healthcheck"])
                   .size().reset_index(name="corridas"))
-        filas = [[f"\\texttt{{{f.endpoint}}}", f.codigo, f.estado_healthcheck,
+        filas = [[f"\\texttt{{{urlparse(f.endpoint).path or f.endpoint}}}", f.codigo, f.estado_healthcheck,
                   f.corridas] for f in conteo.itertuples()]
         escribir_tabla(
             "b2_caida_bd",
