@@ -146,3 +146,32 @@
 - Validación de la sintaxis del script y configuración experimental.
 
 **Resultado:** ambas variantes alcanzaron el estado healthy. En las construcciones preliminares se obtuvieron tamaños de 989,81 MB para una etapa y 467,72 MB para multietapa, con una reducción del 52,75 %. Quedan pendientes las mediciones definitivas de las tres repeticiones por variante.
+
+## 10/12/2026 — Pruebas completas, script de análisis y estructura del informe
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:**
+
+- [`44bbf92`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/44bbf92) — Incorpora al contrato las respuestas 429, 502 y 504 del Gateway y las reglas de autorización del PATCH.
+- [`4618b71`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/4618b71) — Agrega pruebas de acceso ajeno con 403 y aprobación docente a la colección de Postman.
+- [`d044c1e`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/d044c1e) — Agrega script de análisis de B1, B2 y B3 y generación de SHA256SUMS.
+- [`e3cebb0`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/e3cebb0) — Crea la estructura del informe LaTeX con los 12 apartados y la inserción automática de tablas y figuras.
+- [`fadffec`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/fadffec) — Agrega el nombre del docente en la carátula.
+- [`c49a768`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/c49a768) — Lee los CSV con utf-8-sig para tolerar el BOM que agrega Export-Csv en PowerShell.
+
+**Actividades realizadas:**
+
+- Incorporación al contrato de las respuestas 429, 502 y 504 del API Gateway y de las reglas de autorización del PATCH.
+- Ampliación de la colección de Postman con las cuentas `estudiante.aislamiento.demo` y `docente.demo`: acceso a solicitudes ajenas (403), aprobación por el docente (200) y cambio sobre una solicitud ya aprobada (400).
+- Reconstrucción de los contenedores con los cambios de PATCH y seguridad, y ejecución completa de la colección: 35 de 35 pruebas aprobadas.
+- Creación del script de análisis que lee los CSV de B1, B2 y B3, comprueba columnas y repeticiones y genera tablas LaTeX, gráficos y un resumen de valores.
+- Creación del script que genera y comprueba `data/SHA256SUMS`.
+- Creación de la estructura del informe con un archivo por apartado y comandos que insertan automáticamente las tablas y figuras del análisis.
+
+**Problemas resueltos:**
+
+- Al reemplazar el entorno de Postman se borraron las contraseñas locales. Se volvieron a configurar desde el `.env` sin incluirlas en el archivo del repositorio.
+- El script de B1 genera el CSV con `Export-Csv`, que en Windows PowerShell agrega un BOM al inicio del archivo. Se cambió la lectura a `utf-8-sig` y se comprobó con un archivo que tiene BOM.
+
+**Resultado:** Contrato y pruebas de Postman completos, script de análisis listo para procesar los datos reales y estructura del informe compilando sin errores.
