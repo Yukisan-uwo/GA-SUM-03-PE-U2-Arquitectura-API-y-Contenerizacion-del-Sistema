@@ -1,8 +1,8 @@
 {
   "info": {
-    "_postman_id": "4d7f5d61-d99b-415d-bd8a-54640752a408",
+    "_postman_id": "2a24d6d4-2878-41b4-9529-9c0ed4764b92",
     "name": "SGRA Refuerzos — PE-U2",
-    "description": "Pruebas del microservicio Refuerzos contenerizado, a través del API Gateway (docker compose). Ejecutar las carpetas en orden: 00 obtiene el token, 01 crea, consulta y cancela una solicitud, 02 comprueba el rechazo sin token.",
+    "description": "Pruebas del microservicio Refuerzos contenerizado, a través del API Gateway (docker compose). Ejecutar las carpetas en orden: 00 obtiene el token, 01 crea, consulta y cancela una solicitud, 02 comprueba el rechazo sin token, 03 el acceso a solicitudes ajenas y 04 la aprobación por el docente. El Gateway admite 5 inicios de sesión por minuto: esperar un minuto entre ejecuciones completas.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -58,7 +58,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "9204e47d-db02-45e5-a271-818d79791dd5",
+                "id": "1955cd8a-74ca-4d3c-8b52-e5fd6b019ba2",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () {",
@@ -70,6 +70,118 @@
                   "});",
                   "if (pm.response.code === 200) {",
                   "    pm.environment.set(\"token\", pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión segundo estudiante",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuarioAislamiento}}\",\n  \"contrasena\": \"{{contrasenaAislamiento}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b4118d34-5b19-47d3-b83a-5d88eddded50",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta tiene accessToken, tokenType y expiresIn\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaToken\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"tokenAislamiento\", pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Iniciar sesión docente",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuarioDocente}}\",\n  \"contrasena\": \"{{contrasenaDocente}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/sesiones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "sesiones"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d8af8988-69a8-449e-863e-a4df51e0ee80",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta tiene accessToken, tokenType y expiresIn\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaToken\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"tokenDocente\", pm.response.json().accessToken);",
                   "}"
                 ]
               }
@@ -116,7 +228,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "90dc0bf0-a39e-4570-9dd3-aee4e0069f39",
+                "id": "b181828d-165b-42db-ae49-2fd84a4de7d4",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 201\", function () {",
@@ -163,7 +275,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "9d34abc2-74d3-4249-973e-e313f3ca51d9",
+                "id": "85c85e05-c7d6-49a1-8462-b0399c39b494",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () {",
@@ -217,7 +329,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "8eeae557-9b7e-4004-8f29-527ffaed5f1a",
+                "id": "95385b45-a7d3-4307-a3ba-8477a0251733",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 200\", function () {",
@@ -259,7 +371,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "65149088-b966-45aa-8d51-f85d4bb3de73",
+                "id": "f566245e-e583-422f-a51c-16ea99db058a",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 404\", function () {",
@@ -306,7 +418,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "d1650e2a-c668-4269-a107-b5ebb9f89ecb",
+                "id": "ed429928-134e-40dd-af3a-84df49ff5349",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 401\", function () {",
@@ -360,7 +472,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "7989273e-f0d2-4fc4-8e5b-b0479f224852",
+                "id": "8652905f-5c0d-4a95-af08-112a638382e0",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 401\", function () {",
@@ -408,7 +520,7 @@
             {
               "listen": "test",
               "script": {
-                "id": "ee2520f6-d5b4-4567-a274-eb8af423c4b4",
+                "id": "4b646ddc-6832-47fa-a90d-4731c82f16d9",
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 401\", function () {",
@@ -418,6 +530,351 @@
                   "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
                   "    pm.response.to.have.jsonSchema(esquema);",
                   "    pm.expect(pm.response.json().status).to.eql(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Acceso ajeno",
+      "item": [
+        {
+          "name": "Crear solicitud individual (POST 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 15,\n  \"periodoId\": 701,\n  \"docenteId\": 8,\n  \"tema\": \"Grafos y recorridos en profundidad\",\n  \"motivo\": \"Se requiere reforzar la implementación de recorridos sobre grafos.\",\n  \"participantes\": [\n    101\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "7ed43e07-8398-44bf-a169-a25cf0040797",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(\"solicitudIndividualId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Consultar solicitud ajena (GET 403)",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAislamiento}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudIndividualId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudIndividualId}}"
+              ]
+            },
+            "description": "El segundo estudiante no es solicitante ni participante de la solicitud."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "4435a620-5489-4724-b459-ad9d63a1d91d",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancelar solicitud ajena (PATCH 403)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAislamiento}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"CANCELADA\",\n  \"comentario\": \"Intento de cancelar una solicitud ajena.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudIndividualId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudIndividualId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "9cc3ae6b-ea9b-4761-8e31-f31608e34a96",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Aprobación docente",
+      "item": [
+        {
+          "name": "Crear solicitud para el docente (POST 201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignaturaId\": 15,\n  \"periodoId\": 701,\n  \"docenteId\": 8,\n  \"tema\": \"Grafos y recorridos en profundidad\",\n  \"motivo\": \"Se requiere reforzar la implementación de recorridos sobre grafos.\",\n  \"participantes\": [\n    101\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "23647f67-d0ff-4f57-b86b-6d8595947f56",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "if (pm.response.code === 201) {",
+                  "    pm.environment.set(\"solicitudDocenteId\", pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar solicitud (PATCH 200)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDocente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"APROBADA\",\n  \"comentario\": \"Se aprueba la sesión de refuerzo solicitada.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudDocenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudDocenteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "86dab299-f0d5-444d-bd8c-20ece342708a",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La solicitud cumple el esquema del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaSolicitud\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "});",
+                  "pm.test(\"El estado cambia a APROBADA\", function () {",
+                  "    pm.expect(pm.response.json().estado).to.eql(\"APROBADA\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Aprobar solicitud ya aprobada (PATCH 400)",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenDocente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"RECHAZADA\",\n  \"comentario\": \"Segundo cambio sobre una solicitud que ya no está pendiente.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/solicitudes/{{solicitudDocenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "solicitudes",
+                "{{solicitudDocenteId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ea4741c4-46a8-4825-b2c8-0794dbcb6b70",
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"El error cumple el formato del contrato\", function () {",
+                  "    const esquema = JSON.parse(pm.collectionVariables.get(\"esquemaError\"));",
+                  "    pm.response.to.have.jsonSchema(esquema);",
+                  "    pm.expect(pm.response.json().status).to.eql(400);",
                   "});"
                 ]
               }
