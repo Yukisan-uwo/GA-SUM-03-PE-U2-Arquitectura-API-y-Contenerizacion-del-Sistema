@@ -76,6 +76,11 @@ def peticion(url, *, token=None, cuerpo=None):
         return None, str(error)
 
 
+def contrasena_compose():
+    configuracion = json.loads(docker("compose", "config", "--format", "json"))
+    return configuracion["services"]["api-gateway"]["environment"]["SGRA_DEMO_PASSWORD"]
+
+
 def autenticar(base_url, usuario, contrasena):
     codigo, cuerpo = peticion(
         f"{base_url}/api/v1/sesiones",
@@ -165,18 +170,21 @@ def main():
     parser.add_argument("--solicitud-id", type=int, required=True)
     parser.add_argument("--puerto", type=int, default=18080)
     parser.add_argument("--usuario", default="estudiante.demo")
+    parser.add_argument("--desde-compose", action="store_true", help="Usa la clave de estudiante.demo configurada en Compose.")
     parser.add_argument("--solo-base", action="store_true", help="Solo comprueba salud y HTTP 200.")
     parser.add_argument("--salida", type=Path, default=RAIZ / "data" / "b2")
     args = parser.parse_args()
     if args.solicitud_id < 1 or not 1 <= args.puerto <= 65535:
         parser.error("El ID debe ser positivo y el puerto debe estar entre 1 y 65535.")
+    if args.desde_compose and args.usuario != "estudiante.demo":
+        parser.error("--desde-compose se usa con estudiante.demo.")
 
     base_url = f"http://127.0.0.1:{args.puerto}"
     url = f"{base_url}/api/v1/solicitudes/{args.solicitud_id}"
     try:
         postgres_id = contenedor("postgres")
         refuerzos_id = contenedor(REFUERZOS)
-        contrasena = getpass("Contraseña de la cuenta demo: ")
+        contrasena = contrasena_compose() if args.desde_compose else getpass("Contraseña de la cuenta demo: ")
         token = autenticar(base_url, args.usuario, contrasena)
         comprobar_base(url, token, postgres_id, refuerzos_id)
         if args.solo_base:

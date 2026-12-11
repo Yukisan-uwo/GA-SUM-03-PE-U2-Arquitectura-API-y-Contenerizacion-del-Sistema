@@ -7,12 +7,12 @@
 ## Preparación
 
 1. Levanta la versión que el equipo va a entregar. Usa una sola réplica de Refuerzos y mantén la misma configuración para las cinco corridas.
-2. Inicia sesión en Postman como `estudiante.demo` y crea una solicitud de refuerzo. Guarda su ID y úsalo con la misma cuenta. El script lee la contraseña sin mostrarla y obtiene un JWT para hacer `GET /api/v1/solicitudes/{id}`.
+2. Inicia sesión en Postman como `estudiante.demo` y crea una solicitud de refuerzo. Guarda su ID y úsalo con la misma cuenta. Con `--desde-compose`, el script toma la clave demo resuelta por Compose y obtiene el JWT para hacer `GET /api/v1/solicitudes/{id}`. También puedes ingresar la clave en el aviso oculto si ejecutas el script sin ese argumento.
 3. Verifica la referencia desde la raíz del repositorio. Indica el puerto del Gateway que aparezca en `docker compose ps`.
 
 ```powershell
 $idSolicitud = Read-Host 'ID de tu solicitud de prueba'
-python .\experimentos\b2\medir_b2.py --solicitud-id $idSolicitud --puerto 18080 --solo-base
+python .\experimentos\b2\medir_b2.py --solicitud-id $idSolicitud --puerto 18080 --desde-compose --solo-base
 ```
 
 La referencia debe mostrar HTTP 200 con PostgreSQL y Refuerzos en `healthy`. Este paso permite revisar la cuenta y el ID antes de iniciar las fallas.
@@ -25,7 +25,7 @@ hostname
 Get-Date
 git log -1 --oneline
 docker compose ps
-python .\experimentos\b2\medir_b2.py --solicitud-id $idSolicitud --puerto 18080
+python .\experimentos\b2\medir_b2.py --solicitud-id $idSolicitud --puerto 18080 --desde-compose
 ```
 
 En cada corrida, el script detiene PostgreSQL y espera 60 segundos para dar tiempo a varias verificaciones de salud. Después registra el HTTP que recibió, el cuerpo del error si lo hubo y la última salud observada de Refuerzos. Si la conexión falla o agota su tiempo, deja vacío el código HTTP y escribe el error observado. Luego inicia PostgreSQL y espera a que la consulta vuelva a dar 200.

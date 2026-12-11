@@ -175,3 +175,19 @@
 - El script de B1 genera el CSV con `Export-Csv`, que en Windows PowerShell agrega un BOM al inicio del archivo. Se cambió la lectura a `utf-8-sig` y se comprobó con un archivo que tiene BOM.
 
 **Resultado:** Contrato y pruebas de Postman completos, script de análisis listo para procesar los datos reales y estructura del informe compilando sin errores.
+
+## 11/12/2026 — Corridas de recuperación de Refuerzos (B2)
+
+**Participante:** Calderón Saltos Joseph Alexander.
+
+**Actividades realizadas:**
+
+- Se reconstruyó y levantó SGRA con Docker Compose. Se comprobó la consulta de control de la solicitud `1` por el Gateway del puerto `18080`.
+- Entre las 15:25 y las 15:32, hora de Ecuador, se ejecutaron las cinco corridas: detener PostgreSQL, registrar HTTP y salud de Refuerzos, restaurar la base y medir la recuperación después de terminar Java.
+- Se guardaron los CSV originales de la [caída de PostgreSQL](data/b2/b2_caida_bd.csv) y del [reinicio de Refuerzos](data/b2/b2_reinicio.csv), junto con la [salida de consola](evidencias/b2/01-salida-corridas.txt) y la [captura de la quinta corrida](evidencias/b2/02-caida-y-recuperacion.webp).
+
+**Problemas resueltos:**
+
+- El primer intento de autenticación devolvió HTTP 401. Se agregó al script el argumento `--desde-compose` para usar la contraseña demo de la configuración local.
+
+**Resultado:** HTTP 504 con PostgreSQL detenido en las cinco corridas, mientras Refuerzos figuraba `healthy`. El contador de reinicios subió de 0 a 5 y el promedio de recuperación hasta HTTP 200 fue 6,813 s.
