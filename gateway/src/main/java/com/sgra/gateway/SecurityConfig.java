@@ -70,7 +70,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
-            ObjectMapper json) throws Exception {
+            ObjectMapper json,
+            @Value("${SGRA_RATE_LIMIT_USUARIO:60}") int limiteUsuario) throws Exception {
 
         var roles = new JwtGrantedAuthoritiesConverter();
 
@@ -144,7 +145,7 @@ public class SecurityConfig {
                         .accessDeniedHandler(accesoDenegado));
 
         http.addFilterAfter(
-                new RateLimitFilter(json),
+                new RateLimitFilter(json, limiteUsuario),
                 AnonymousAuthenticationFilter.class);
 
         return http.build();

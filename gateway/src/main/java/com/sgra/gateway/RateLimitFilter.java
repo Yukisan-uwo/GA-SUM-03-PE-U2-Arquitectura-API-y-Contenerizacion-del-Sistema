@@ -23,9 +23,19 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final long VENTANA_SEGUNDOS = 60;
     private final Map<String, Ventana> solicitudes = new HashMap<>();
     private final ObjectMapper json;
+    private final int limiteUsuario;
     
     public RateLimitFilter(ObjectMapper json) {
+        this(json, 60);
+    }
+
+    public RateLimitFilter(ObjectMapper json, int limiteUsuario) {
+        if (limiteUsuario < 1) {
+            throw new IllegalArgumentException(
+                    "El limite por usuario debe ser mayor que cero");
+        }
         this.json = json;
+        this.limiteUsuario = limiteUsuario;
     }
 
     private record Ventana(long vence, int cantidad) {}
@@ -90,7 +100,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         }  else if ((consulta || registro || ("PATCH".equals(metodo) && ruta.startsWith("/api/v1/solicitudes/"))) && auth instanceof JwtAuthenticationToken && auth.isAuthenticated()) {
 
             espera = comprobar(
-                    "usuario:" + auth.getName(), 60);
+                    "usuario:" + auth.getName(), limiteUsuario);
         }
 
         if (espera > 0) {
