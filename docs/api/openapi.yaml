@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API REST del microservicio Refuerzos — SGRA
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Contrato del microservicio Refuerzos desplegado con Docker Compose en la
     PE-U2. Parte del contrato de FORM-TL-03 y se limita a las operaciones de
@@ -52,6 +52,8 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /api/v1/solicitudes:
@@ -123,6 +125,12 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
     post:
       tags: [Solicitudes]
       operationId: crearSolicitud
@@ -188,6 +196,12 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
   /api/v1/solicitudes/{id}:
     parameters:
       - name: id
@@ -227,11 +241,22 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
     patch:
       tags: [Solicitudes]
       operationId: actualizarEstadoSolicitud
       summary: Evaluar o cancelar una solicitud
-      description: Cambia el estado de la solicitud y registra el comentario de la autoridad.
+      description: >-
+        Cambia el estado de una solicitud PENDIENTE y registra el comentario.
+        El estudiante solicitante puede cambiarla a CANCELADA. El docente
+        asignado puede cambiarla a APROBADA, RECHAZADA u OBSERVADA. Cualquier
+        otro usuario recibe 403. Si la solicitud ya no está PENDIENTE se
+        responde 400.
       security:
         - bearerAuth: []
       requestBody:
@@ -278,6 +303,12 @@ paths:
           $ref: '#/components/responses/InternalServerError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '502':
+          $ref: '#/components/responses/BadGateway'
+        '504':
+          $ref: '#/components/responses/GatewayTimeout'
 
 
 components:
@@ -372,6 +403,54 @@ components:
             error: Unsupported Media Type
             message: Se requiere application/json
             path: /api/v1/solicitudes
+    TooManyRequests:
+      description: >-
+        El API Gateway limitó la cantidad de solicitudes: 5 inicios de sesión
+        por minuto por dirección IP y 60 operaciones por minuto por usuario.
+      headers:
+        Retry-After:
+          description: Segundos que se deben esperar antes de reintentar.
+          schema:
+            type: integer
+            example: 42
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-10T10:30:00Z'
+            status: 429
+            error: Too Many Requests
+            message: Limite de solicitudes alcanzado
+            path: /api/v1/solicitudes
+    BadGateway:
+      description: >-
+        El API Gateway recibió una respuesta inválida del microservicio
+        Refuerzos o no pudo completar la comunicación.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-10T10:30:00Z'
+            status: 502
+            error: Bad Gateway
+            message: No se pudo completar la comunicacion
+            path: /api/v1/solicitudes
+    GatewayTimeout:
+      description: >-
+        El microservicio Refuerzos no respondió dentro del tiempo de espera
+        configurado en el API Gateway.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            timestamp: '2026-12-10T10:30:00Z'
+            status: 504
+            error: Gateway Timeout
+            message: Se agoto el tiempo de espera del servicio
+            path: /api/v1/solicitudes
     InternalServerError:
       description: Error inesperado al procesar la solicitud.
       content:
@@ -386,8 +465,8 @@ components:
             path: /api/v1/solicitudes
     ServiceUnavailable:
       description: >-
-        Una dependencia no está disponible, por ejemplo la base de datos o el
-        servicio Académico.
+        Una dependencia no está disponible: la base de datos, el servicio
+        Académico o, desde el API Gateway, el propio microservicio Refuerzos.
       content:
         application/json:
           schema:
