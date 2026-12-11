@@ -1,15 +1,51 @@
 \section{Implementación}
 
 \subsection{Dockerfile del microservicio}
-% Responsable: Mario. Fragmentos breves del Dockerfile explicados línea por
-% línea: etapas, imagen base con versión fija, usuario no root, caché de
-% dependencias, .dockerignore y healthcheck.
-\pendiente{decisiones principales del Dockerfile}
 
-% Ejemplo de fragmento:
-% \begin{lstlisting}[caption={Etapa de ejecución del Dockerfile de Refuerzos.}]
-% FROM eclipse-temurin:21-jre
-% \end{lstlisting}
+Para contenerizar Refuerzos se utilizaron dos Dockerfiles: uno de una sola etapa y otro multietapa. Ambos parten del mismo código fuente, utilizan Java 21 y ejecutan las pruebas del microservicio durante la construcción.
+
+La construcción multietapa permite separar las herramientas de compilación de los componentes necesarios para ejecutar la aplicación. Esta separación constituye una de las estrategias utilizadas para optimizar las imágenes Docker~\cite{rosa2025docker}.
+
+\begin{lstlisting}[caption={Preparación y compilación del microservicio.}]
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+
+RUN chmod +x mvnw \
+    && ./mvnw -B -ntp dependency:go-offline
+
+COPY src/ src/
+
+RUN ./mvnw -B -ntp clean package
+\end{lstlisting}
+
+Primero se copian los archivos de configuración de Maven y se descargan las dependencias. Después se incorpora el código fuente y se genera el archivo JAR. Este orden permite reutilizar las capas de dependencias cuando se modifica el código sin alterar el archivo pom.xml.
+
+Las imágenes base utilizadas fueron Eclipse Temurin 21 JDK sobre Ubuntu Jammy para la compilación y Eclipse Temurin 21 JRE para la ejecución. Ambas quedaron fijadas mediante digest SHA-256 para mantener las mismas versiones durante el experimento.
+
+\begin{lstlisting}[caption={Configuración de la etapa de ejecución.}]
+RUN groupadd --system sgra \
+    && useradd --system --gid sgra sgra
+
+COPY --from=build /app/target/*.jar app.jar
+
+ENV SERVER_ADDRESS=0.0.0.0
+
+USER sgra
+
+EXPOSE 8081
+
+HEALTHCHECK --interval=10s --timeout=5s \
+    --start-period=30s --retries=5 \
+    CMD curl -fsS http://127.0.0.1:8081/actuator/health || exit 1
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
+\end{lstlisting}
+
+En la etapa final se copia el JAR generado durante la compilación, sin conservar Maven ni el JDK. Se crea el usuario sgra para ejecutar la aplicación sin privilegios de administrador y se configura el healthcheck mediante Spring Boot Actuator.
+
+También se utilizó el archivo \texttt{.dockerignore} para excluir archivos temporales, configuraciones del entorno de desarrollo, artefactos compilados y archivos \texttt{.env} del contexto de construcción.
+
+La variante de una sola etapa conserva las herramientas de compilación y las dependencias descargadas dentro de la imagen final. Se mantuvieron las mismas condiciones de ejecución, usuario y healthcheck para que la comparación entre ambas variantes fuera consistente.
 
 \subsection{Orquestación con Docker Compose}
 % Responsable: Joseph. Servicios, redes, volumen de PostgreSQL, depends_on

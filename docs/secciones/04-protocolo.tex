@@ -1,7 +1,7 @@
 \section{Protocolo experimental}
 
 \subsection{Entorno de ejecución}
-% Cada responsable completa la fila del equipo donde ejecutó su experimento.
+
 \begin{table}[H]
 \centering
 \small
@@ -11,7 +11,7 @@
 \toprule
 \textbf{Experimento} & \textbf{Sistema operativo} & \textbf{Procesador} & \textbf{Memoria} & \textbf{Docker} \\
 \midrule
-B1 (Mario) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
+B1 (Mario) & Windows 11 Home (10.0.26300) & AMD Ryzen 7 7730U, 8 núcleos y 16 hilos & 15,34 GiB (7,43 GiB para Docker) & Engine 29.9.3, Compose v5.7.1 \\
 B2 (Joseph) & Windows, compilación 26200 & AMD Ryzen 5 9600X & 15,1~GiB visibles para Windows & CLI 29.9.3, Compose v5.7.0 \\
 B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
 \bottomrule
@@ -19,30 +19,93 @@ B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{ver
 \end{table}
 
 \subsection{B1. Efecto del multi-stage build}
-% Responsable: Mario. Herramientas, cómo se midió cada métrica, número de
-% repeticiones y condiciones (por ejemplo, cómo se limpió la caché).
-\pendiente{procedimiento, herramientas, repeticiones y condiciones de B1}
+
+Las mediciones se realizaron el 11 de diciembre de 2026 mediante
+Docker Desktop y un script de PowerShell desarrollado para automatizar
+el experimento.
+
+Antes de iniciar las mediciones definitivas se ejecutó una corrida
+piloto para comprobar el funcionamiento de ambas variantes. Sus
+resultados no se incluyeron en el conjunto de datos final.
+
+Se realizaron tres repeticiones por variante, alternando el orden
+de ejecución. En cada repetición se siguió el siguiente procedimiento:
+
+\begin{enumerate}
+    \item Construir la imagen mediante \texttt{docker build --no-cache}
+    y registrar el tiempo transcurrido.
+
+    \item Agregar un comentario al código fuente sobre una copia
+    temporal del microservicio, sin modificar su comportamiento.
+
+    \item Construir nuevamente la imagen, esta vez utilizando la caché
+    disponible, y registrar el tiempo de construcción.
+
+    \item Obtener el tamaño de la imagen resultante mediante
+    \texttt{docker image inspect} y convertirlo a MB, considerando
+    un millón de bytes por MB.
+
+    \item Iniciar un contenedor temporal y calcular el tiempo entre
+    su inicio y la primera comprobación de salud exitosa, utilizando
+    las marcas de tiempo registradas por Docker.
+
+    \item Registrar los resultados y eliminar el contenedor temporal.
+\end{enumerate}
+
+Durante las mediciones se mantuvieron activos PostgreSQL y el
+microservicio Académico. Se detuvieron las instancias originales
+del Gateway y de Refuerzos para reducir el consumo adicional de
+recursos.
+
+Las dos variantes utilizaron las mismas condiciones de ejecución,
+el mismo código fuente y las imágenes base fijadas mediante
+digest SHA-256. Las construcciones sin caché se realizaron sin
+reutilizar las capas de construcción, manteniendo las imágenes
+base previamente descargadas.
+
+Los seis registros se almacenaron en
+\texttt{data/b1/b1\_imagenes.csv}, junto con 25 archivos que contienen
+las salidas originales de construcción, arranque, comprobación
+de salud y las características del entorno experimental.
 
 \subsection{B2. Recuperación ante fallos}
 % Responsable: Joseph.
-Se usa una réplica de Refuerzos y una misma solicitud de prueba para las cinco corridas. El script \path|experimentos/b2/medir_b2.py| inicia sesión como el estudiante dueño de la solicitud y consulta \path|/api/v1/solicitudes/{id}| a través del Gateway. La referencia es HTTP 200 con PostgreSQL y Refuerzos en estado \texttt{healthy}.
+
+Se usa una réplica de Refuerzos y una misma solicitud de prueba para
+las cinco corridas. El script \path|experimentos/b2/medir_b2.py| inicia
+sesión como el estudiante dueño de la solicitud y consulta
+\path|/api/v1/solicitudes/{id}| a través del Gateway. La referencia es
+HTTP 200 con PostgreSQL y Refuerzos en estado \texttt{healthy}.
 
 \begin{enumerate}
-  \item Se detiene PostgreSQL con Docker Compose. A los 60 segundos se consulta la solicitud y se registra el código HTTP, el mensaje observado y el último estado de salud de Refuerzos. Cuando no hay respuesta HTTP, se registra el error de conexión en el CSV.
-  \item Se inicia PostgreSQL y se verifica otra vez la disponibilidad de la consulta. Después se envía \texttt{SIGTERM} al proceso Java de Refuerzos desde su contenedor.
-  \item Se mide el tiempo desde el envío de la señal hasta el primer HTTP 200 tras comprobar que aumentó el contador de reinicios y que Refuerzos y PostgreSQL están en \texttt{healthy}. El límite de espera es de 120 segundos. El script muestra los eventos \texttt{die} y \texttt{start} para corroborar el reinicio.
+  \item Se detiene PostgreSQL con Docker Compose. A los 60 segundos se
+  consulta la solicitud y se registra el código HTTP, el mensaje observado
+  y el último estado de salud de Refuerzos. Cuando no hay respuesta HTTP,
+  se registra el error de conexión en el CSV.
+
+  \item Se inicia PostgreSQL y se verifica otra vez la disponibilidad
+  de la consulta. Después se envía \texttt{SIGTERM} al proceso Java de
+  Refuerzos desde su contenedor.
+
+  \item Se mide el tiempo desde el envío de la señal hasta el primer
+  HTTP 200 tras comprobar que aumentó el contador de reinicios y que
+  Refuerzos y PostgreSQL están en \texttt{healthy}. El límite de espera
+  es de 120 segundos. El script muestra los eventos \texttt{die} y
+  \texttt{start} para corroborar el reinicio.
 \end{enumerate}
 
-El sondeo de recuperación intenta revisar el estado cada segundo y cada petición HTTP tiene un plazo de 5 segundos. El script guarda la observación de PostgreSQL en \path|data/b2/b2_caida_bd.csv| y los tiempos en \path|data/b2/b2_reinicio.csv|.
+El sondeo de recuperación intenta revisar el estado cada segundo y
+cada petición HTTP tiene un plazo de 5 segundos. El script guarda la
+observación de PostgreSQL en \path|data/b2/b2_caida_bd.csv| y los
+tiempos en \path|data/b2/b2_reinicio.csv|.
 
 \subsection{B3. Escalado horizontal}
-% Responsable: Roger. Herramienta de carga, número de solicitudes,
-% concurrencia, balanceador y límite de solicitudes del Gateway durante la
-% prueba.
+% Responsable: Roger.
 \pendiente{procedimiento, herramientas, repeticiones y condiciones de B3}
 
 \subsection{Procesamiento de los datos}
 % Responsable: Mera.
+
 Cada uno de los experimentos registra sus mediciones en un archivo CSV
 dentro de \texttt{data/}, con columnas y unidades acordadas por el equipo
 antes de medir: una fila por repetición, separador coma, punto decimal y
@@ -58,11 +121,10 @@ partir de esos valores genera las tablas y las figuras de la
 Sección~\ref{sec:resultados}, de esta manera ningún resultado se
 transcribe manualmente al informe.
 
-Una vez terminadas las mediciones, se generó el archivo
+Una vez terminadas todas las mediciones, se generará el archivo
 \texttt{data/SHA256SUMS} con el hash de cada archivo de datos crudos. Con
 el comando \texttt{python analysis/sha256\_datos.py comprobar} se puede
-verificar en cualquier momento que los datos no se modificaron después
-de medir.
+verificar que los datos no se modificaron después de medir.
 
 Todos los experimentos se ejecutaron con Docker Desktop sobre Windows,
 que ejecuta los contenedores dentro de una máquina virtual de Linux

@@ -1,18 +1,32 @@
 \section{Conclusiones}
-% Cada responsable escribe al menos una conclusión cuantificada de su
-% experimento, con los valores de analysis/resumen.csv. Ejemplo de forma:
-% "con tres réplicas, el percentil 95 bajó de X a Y ms".
+
 \begin{itemize}
-  \item \textbf{B1.} \pendiente{conclusión cuantificada de Mario}
-  \item \textbf{B2.} Con PostgreSQL detenido, el Gateway devolvió HTTP 504 en 5 de 5 corridas mientras Refuerzos figuraba como \texttt{healthy}. Tras terminar Java, Refuerzos reinició y se volvió a obtener HTTP 200 dentro de los 120 segundos previstos en 5 de 5 corridas (Figura~\ref{fig:b2}).
-  \item \textbf{B3.} \pendiente{conclusión cuantificada de Roger}
-  \item \textbf{Contrato y pruebas.} En el contrato final se documentan cinco
-  operaciones y doce códigos de respuesta distintos; las tres operaciones
-  de solicitudes que ya existían en FORM-TL-03 pasaron de seis a doce
-  códigos documentados, al incorporar los casos que el sistema desplegado
-  realmente devuelve. La colección de Postman, con 16 peticiones y 35
-  pruebas automáticas, aprobó las 35 contra el sistema contenerizado; siete
-  de esas peticiones y 14 de esas pruebas corresponden a escenarios de
-  error (400, 401, 403 y 404), y en todas se validó el formato de error
-  del contrato.
+
+  \item \textbf{B1.} La construcción multietapa permitió reducir el
+  tamaño medio de la imagen de Refuerzos de 989,82 MB a 467,72 MB,
+  con una reducción del 52,75\,\%. Aunque el tiempo de construcción
+  sin caché aumentó, el tiempo medio de arranque se mantuvo cercano
+  a los 10,7 segundos en ambas variantes. Por estos resultados,
+  se recomienda mantener el Dockerfile multietapa para el
+  despliegue del microservicio en el PFC.
+
+  \item \textbf{B2.} Con PostgreSQL detenido, el Gateway devolvió
+  HTTP 504 en 5 de 5 corridas mientras Refuerzos figuraba como
+  \texttt{healthy}. Tras terminar Java, Refuerzos reinició y se
+  volvió a obtener HTTP 200 dentro de los 120 segundos previstos
+  en 5 de 5 corridas (Figura~\ref{fig:b2}).
+
+  \item \textbf{B3.}
+  \pendiente{conclusión cuantificada de Roger}
+
+  \item \textbf{Contrato y pruebas.} En el contrato final se documentan
+  cinco operaciones y doce códigos de respuesta distintos; las tres
+  operaciones de solicitudes que ya existían en FORM-TL-03 pasaron
+  de seis a doce códigos documentados, al incorporar los casos que
+  el sistema desplegado realmente devuelve. La colección de Postman,
+  con 16 peticiones y 35 pruebas automáticas, aprobó las 35 contra
+  el sistema contenerizado; siete de esas peticiones y 14 de esas
+  pruebas corresponden a escenarios de error (400, 401, 403 y 404),
+  y en todas se validó el formato de error del contrato.
+
 \end{itemize}

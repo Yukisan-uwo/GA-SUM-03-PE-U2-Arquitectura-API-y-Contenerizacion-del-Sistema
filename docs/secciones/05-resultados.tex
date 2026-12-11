@@ -4,10 +4,20 @@
 % los valores de las tablas: los cita desde analysis/resumen.csv.
 
 \subsection{B1. Efecto del multi-stage build}
-% Responsable: Mario.
+
 \tablagenerada{b1_resumen}
-\figuragenerada{b1_comparacion}{Tamaño, tiempos de construcción y arranque de las dos variantes de la imagen.}{fig:b1}
-\pendiente{lectura de los resultados de B1}
+\figuragenerada{b1_comparacion}
+{Tamaño, tiempos de construcción y arranque de las dos variantes de la imagen.}
+{fig:b1}
+
+Como se observa en la Tabla~\ref{tab:b1}, la imagen de una sola etapa obtuvo un tamaño medio de 989,82 MB, mientras que la imagen multietapa alcanzó 467,72 MB. Esto representa una reducción del 52,75\,\%.
+
+En las construcciones sin caché, la variante multietapa registró un tiempo medio de 81,57 segundos frente a los 70,99 segundos de una sola etapa. Por tanto, la reducción del tamaño de la imagen estuvo acompañada de un incremento del 14,91\,\% en el tiempo de construcción sin caché.
+
+Al utilizar la caché, los tiempos disminuyeron en ambas variantes. La construcción multietapa obtuvo una media de 20,69 segundos, frente a los 23,29 segundos de una sola etapa.
+
+Respecto al arranque, ambas variantes alcanzaron el estado saludable en aproximadamente 10,7 segundos. La diferencia observada entre las medias fue de apenas 0,029 segundos.
+
 
 \subsection{B2. Recuperación ante fallos}
 % Responsable: Joseph.

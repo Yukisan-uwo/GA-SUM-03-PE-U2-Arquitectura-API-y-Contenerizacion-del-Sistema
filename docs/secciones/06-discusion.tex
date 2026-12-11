@@ -1,21 +1,66 @@
 \section{Discusión}
 
 \subsection{Cumplimiento de las hipótesis}
-% Cada responsable discute su experimento.
-\textbf{B1 (Mario).} \pendiente{si se cumplió la hipótesis de B1 y por qué}
 
-\textbf{B2 (Joseph).} La hipótesis se cumplió en las cinco corridas. El contrato documenta el HTTP 503 cuando una dependencia no está disponible y el HTTP 504 cuando se agota el tiempo de espera del Gateway. Con PostgreSQL detenido, en las cinco corridas se observó HTTP 504. Es posible que Refuerzos todavía estuviera esperando una conexión a la base cuando se vencieron los 3,5 segundos del Gateway. La prueba registró la respuesta HTTP y el estado de salud del contenedor. El tiempo de conexión a la base quedó fuera de la medición.
+\textbf{B1 (Mario).} Se cumplió la hipótesis planteada, ya que la
+construcción multietapa redujo el tamaño de la imagen en un 52,75\,\%,
+superando el mínimo esperado del 50\,\%.
 
-Durante la caída, Refuerzos siguió figurando como \texttt{healthy} según el chequeo de \path|/actuator/health|, aunque la consulta fallaba. Para comprobar la recuperación se verificó que aumentara el contador de reinicios, que Refuerzos volviera a \texttt{healthy} y que el Gateway devolviera HTTP 200. Las tres condiciones se cumplieron dentro de los 120 segundos previstos en las cinco corridas.
+Sin embargo, construir una imagen más pequeña no implica necesariamente
+que su construcción sea más rápida. En este experimento, la variante
+multietapa requirió más tiempo cuando no se utilizó la caché. Una posible
+explicación es el trabajo adicional asociado a sus etapas de construcción.
 
-\textbf{B3 (Roger).} \pendiente{si se cumplió la hipótesis de B3 y por qué}
+En cuanto al arranque, no se observó una diferencia apreciable entre
+ambas variantes. Esto coincide con lo señalado por
+Straesser et al.~\cite{straesser2023starttime}, quienes indican que
+el tiempo de arranque de los contenedores depende de múltiples
+características del entorno y no únicamente del tamaño de la imagen.
+
+\textbf{B2 (Joseph).} La hipótesis se cumplió en las cinco corridas.
+El contrato documenta el HTTP 503 cuando una dependencia no está
+disponible y el HTTP 504 cuando se agota el tiempo de espera del Gateway.
+Con PostgreSQL detenido, en las cinco corridas se observó HTTP 504.
+Es posible que Refuerzos todavía estuviera esperando una conexión a
+la base cuando se vencieron los 3,5 segundos del Gateway. La prueba
+registró la respuesta HTTP y el estado de salud del contenedor.
+El tiempo de conexión a la base quedó fuera de la medición.
+
+Durante la caída, Refuerzos siguió figurando como \texttt{healthy}
+según el chequeo de \path|/actuator/health|, aunque la consulta fallaba.
+Para comprobar la recuperación se verificó que aumentara el contador
+de reinicios, que Refuerzos volviera a \texttt{healthy} y que el Gateway
+devolviera HTTP 200. Las tres condiciones se cumplieron dentro de
+los 120 segundos previstos en las cinco corridas.
+
+\textbf{B3 (Roger).}
+\pendiente{si se cumplió la hipótesis de B3 y por qué}
 
 \subsection{Decisión de contenerización y despliegue para el PFC}
 % Responsable: todo el equipo; redacta quien se acuerde.
 \pendiente{decisión que toma el equipo a partir de los resultados}
 
 \subsection{Amenazas a la validez}
-% Cada responsable aporta los factores de su experimento.
-\textbf{B2 (Joseph).} Las cinco corridas se hicieron en un solo equipo, con una réplica y la misma solicitud. El comportamiento bajo carga o con varias réplicas queda fuera de ese alcance. El tiempo incluye la espera hasta el siguiente sondeo y la duración de la petición que confirma el HTTP 200. Durante la caída de PostgreSQL se tomó una observación por corrida después de 60 segundos. El estado de salud registrado corresponde a la última comprobación de Docker en ese momento.
 
-\pendiente{factores que pudieron distorsionar las mediciones}
+\textbf{B1 (Mario).} Los tiempos de construcción sin caché pueden verse
+afectados por la velocidad de conexión a Internet y la disponibilidad
+de los repositorios de dependencias. Además, los recursos disponibles
+en Docker Desktop y los procesos del sistema operativo pueden
+introducir variaciones entre las corridas.
+
+El intervalo del healthcheck también condiciona la precisión de
+la medición del arranque, puesto que la aplicación puede estar
+disponible antes de la primera comprobación exitosa. Finalmente,
+las tres repeticiones por variante permiten realizar una comparación
+descriptiva, pero limitan la generalización de los resultados.
+
+\textbf{B2 (Joseph).} Las cinco corridas se hicieron en un solo equipo,
+con una réplica y la misma solicitud. El comportamiento bajo carga o
+con varias réplicas queda fuera de ese alcance. El tiempo incluye la
+espera hasta el siguiente sondeo y la duración de la petición que
+confirma el HTTP 200. Durante la caída de PostgreSQL se tomó una
+observación por corrida después de 60 segundos. El estado de salud
+registrado corresponde a la última comprobación de Docker en ese momento.
+
+\textbf{B3 (Roger).}
+\pendiente{factores que pudieron distorsionar las mediciones de B3}
