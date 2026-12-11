@@ -117,3 +117,41 @@ Copia el valor de `setup_token` al formulario, crea el usuario administrador con
 - `analysis/`: procesamiento de resultados, tablas y gráficos.
 - `docs/`: contrato de la práctica e informe LaTeX.
 - `evidencias/`: capturas de ejecución.
+## Pruebas de la API con Postman
+
+1. Levanta el sistema con `docker compose up -d --build --wait`.
+2. En Postman, importa `docs/api/SGRA-PE-U2.postman_collection.json` y `docs/api/SGRA-PE-U2-Docker.postman_environment.json`.
+3. Selecciona el entorno **SGRA PE-U2 Docker local** y escribe en `contrasena`, `contrasenaAislamiento` y `contrasenaDocente` los valores de `SGRA_DEMO_PASSWORD`, `SGRA_AISLAMIENTO_PASSWORD` y `SGRA_DOCENTE_PASSWORD` de tu `.env`.
+4. Ejecuta la colección completa con **Run collection**. Debe aprobar las 35 pruebas.
+
+El Gateway admite cinco inicios de sesión por minuto y cada ejecución hace tres, así que entre dos ejecuciones completas hay que esperar un minuto.
+
+## Análisis de resultados
+
+Requiere Python 3.11 o superior. Desde la raíz del repositorio:
+
+```cmd
+pip install -r analysis/requirements.txt
+python analysis/analizar_resultados.py
+python analysis/sha256_datos.py comprobar
+```
+
+El primer comando genera las tablas en `analysis/tablas/` y los gráficos en `analysis/figuras/` a partir de los CSV de `data/`. El segundo comprueba que los datos crudos coincidan con `data/SHA256SUMS`.
+
+## Compilación del informe
+
+- **Compilador:** pdfLaTeX con biber, con TeX Live 2023 o posterior, o con MiKTeX.
+- **Archivo principal:** `docs/main.tex`.
+- **Paquetes:** `babel` (español), `biblatex` con estilo `ieee` (paquete `biblatex-ieee`), `csquotes`, `booktabs`, `tabularx`, `longtable`, `float`, `listings`, `xcolor`, `graphicx`, `hyperref`, `url`, `lmodern` y `microtype`. MiKTeX los instala automáticamente la primera vez que se compila.
+
+Desde la carpeta `docs/`, en este orden:
+
+```cmd
+cd docs
+pdflatex main
+biber main
+pdflatex main
+pdflatex main
+```
+
+El informe incluye las tablas y figuras de `analysis/`, por lo que el script de análisis debe ejecutarse antes de compilar si los datos cambiaron. El resultado es `docs/main.pdf`.
