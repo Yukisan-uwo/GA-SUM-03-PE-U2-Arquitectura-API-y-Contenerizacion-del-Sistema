@@ -127,3 +127,22 @@
 **Resultado:** Gateway respondió HTTP 200 con `status: UP`. Portainer mostró cinco contenedores en `healthy` y su propio contenedor en `running`.
 
 **Evidencias:** [Compose](evidencias/despliegue/01-compose-ps.png), [estado del Gateway](evidencias/despliegue/02-gateway-health.png) y [contenedores en Portainer](evidencias/despliegue/03-portainer-contenedores.png).
+
+## 10/12/2026 — Preparación del experimento B1
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Optimización del Dockerfile multietapa mediante la separación de dependencias y código fuente.
+- Creación del Dockerfile de una sola etapa para la comparación experimental.
+- Incorporación de HEALTHCHECK en ambas variantes.
+- Construcción preliminar de las dos imágenes Docker.
+- Verificación de la ejecución con el usuario sgra, sin privilegios root.
+- Comprobación del estado saludable de ambos contenedores.
+- Fijación de las imágenes base mediante digest SHA-256.
+- Elaboración del protocolo y la hipótesis del experimento B1.
+- Implementación del script de medición en PowerShell.
+- Validación de la sintaxis del script y configuración experimental.
+
+**Resultado:** ambas variantes alcanzaron el estado healthy. En las construcciones preliminares se obtuvieron tamaños de 989,81 MB para una etapa y 467,72 MB para multietapa, con una reducción del 52,75 %. Quedan pendientes las mediciones definitivas de las tres repeticiones por variante.

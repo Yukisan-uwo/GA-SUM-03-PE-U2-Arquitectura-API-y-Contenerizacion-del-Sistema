@@ -1,0 +1,3 @@
+services:
+  servicio-refuerzos:
+    image: ${B1_IMAGEN:-sgra/refuerzos-b1:multietapa}
