@@ -22,7 +22,35 @@
 
 \subsection{Correspondencia con el contrato OpenAPI}
 % Responsable: Mera.
-\pendiente{explicación de las adaptaciones del contrato de FORM-TL-03}
+El contrato de la práctica empieza de lo elaborado en FORM-TL-03, donde se
+describían seis operaciones del microservicio Refuerzos. Para la PE-U2 se
+dejaron únicamente las operaciones de solicitudes que el equipo
+implementó y se ajustó el contrato al comportamiento real del sistema
+desplegado.
+
+Se quitaron las rutas de sesiones de refuerzo y de registro de
+asistencia, ya que estas quedaron fuera del alcance de la práctica. Además, la
+ruta \path|POST /api/v1/sesiones| entraba en conflicto con el inicio de
+sesión que el API Gateway del PFC ya expone en esa misma dirección; es por
+ello que el contrato documenta ahora esa ruta como la operación de
+autenticación que entrega el token JWT.
+
+Además, se incorporaron respuestas que el sistema devuelve y que el
+contrato original no contemplaba:
+\begin{itemize}
+  \item 403: cuando la cuenta no tiene vinculación académica o intenta acceder a una solicitud ajena.
+  \item 415: cuando el cuerpo no se envía como JSON.
+  \item 503: cuando no está disponible una dependencia.
+  \item 429: cuando se supera el límite de solicitudes del Gateway.
+  \item 502 y 504: ante fallas de comunicación entre el Gateway y Refuerzos.
+\end{itemize}
+El campo \texttt{comentario} se marcó como \texttt{nullable}, porque una
+solicitud recién creada todavía no lo tiene.
+
+El contrato que resultó, en su versión 1.2.0, se validó en Swagger Editor
+sin errores. La Tabla~\ref{tab:correspondencia} relaciona cada operación
+con el método que la implementa y con las respuestas de error
+documentadas.
 
 \begin{table}[H]
 \centering
@@ -34,6 +62,7 @@
 \textbf{Método} & \textbf{Ruta} & \textbf{Éxito} & \textbf{Implementación} & \textbf{Respuestas de error documentadas} \\
 \midrule
 POST & \path|/api/v1/sesiones| & 200 & \path|AuthController.iniciarSesion| (Gateway) & 400, 401, 429, 500 \\
+GET & \path|/api/v1/solicitudes| & 200 & \path|SolicitudesController.listarSolicitudes| & 400, 401, 403, 404, 429, 500, 502, 503, 504 \\
 POST & \path|/api/v1/solicitudes| & 201 & \path|SolicitudesController.crearSolicitudRefuerzo| & 400, 401, 403, 404, 415, 429, 500, 502, 503, 504 \\
 GET & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.consultarSolicitudRefuerzo| & 400, 401, 403, 404, 429, 500, 502, 503, 504 \\
 PATCH & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.actualizarEstadoSolicitud| & 400, 401, 403, 404, 415, 429, 500, 502, 503, 504 \\
@@ -43,7 +72,28 @@ PATCH & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.actu
 
 \subsection{Pruebas automatizadas en Postman}
 % Responsable: Mera.
-\pendiente{descripción de la colección, el entorno y el resultado de la ejecución}
+La colección de Postman de FORM-TL-03 se actualizó para apuntar al
+sistema contenerizado a través del API Gateway, en
+\texttt{http://localhost:8080}. La primera carpeta inicia sesión con las
+tres cuentas de demostración y se guarda cada token en una variable del
+entorno; las demás peticiones lo envían como encabezado
+\texttt{Authorization: Bearer}. A tener en cuenta que las contraseñas no
+forman parte del archivo del repositorio: cada integrante las configura
+localmente con los valores de su archivo \texttt{.env}.
+
+Cada petición incluye pruebas automáticas que comprueban el código HTTP y
+validan la estructura de la respuesta contra un esquema JSON derivado del
+contrato, tanto en las respuestas exitosas como en las de error. De esta
+forma se cubren escenarios nominales y escenarios de error, enfoque que
+también se emplea en la generación automática de pruebas para APIs REST
+a partir de su especificación OpenAPI~\cite{corradini2022rest}. La
+Tabla~\ref{tab:postman} resume las carpetas de la colección.
+
+La colección se ejecutó el 10 de diciembre de 2026 contra el sistema
+levantado con Docker Compose y aprobó las 35 pruebas
+(Figura~\ref{fig:postman}). Como el Gateway admite cinco inicios de sesión
+por minuto desde una misma dirección IP y cada ejecución realiza tres,
+entre una ejecución completa y la siguiente debe esperarse un minuto.
 
 \begin{table}[H]
 \centering
@@ -63,4 +113,9 @@ PATCH & \path|/api/v1/solicitudes/{id}| & 200 & \path|SolicitudesController.actu
 \end{tabularx}
 \end{table}
 
-\pendiente{captura de la ejecución con las 35 pruebas aprobadas (evidencias/postman/03-coleccion-completa-aprobada.png)}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{postman-35-aprobadas.png}
+  \caption{Ejecución de la colección de Postman con las 35 pruebas aprobadas.}
+  \label{fig:postman}
+\end{figure}

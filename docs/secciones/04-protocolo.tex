@@ -35,4 +35,31 @@ B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{ver
 
 \subsection{Procesamiento de los datos}
 % Responsable: Mera.
-\pendiente{cómo se procesan los CSV con analysis/analizar\_resultados.py y cómo se comprueba su integridad con data/SHA256SUMS}
+Cada uno de los experimentos registra sus mediciones en un archivo CSV
+dentro de \texttt{data/}, con columnas y unidades acordadas por el equipo
+antes de medir: una fila por repetición, separador coma, punto decimal y
+fecha en formato ISO~8601. Los archivos los generan los scripts de cada
+experimento y no se editan a mano.
+
+El script \texttt{analysis/analizar\_resultados.py} lee los CSV, comprueba
+que contengan las columnas acordadas y advierte si algún experimento tiene
+menos repeticiones de las exigidas: tres en B1 y B3, y cinco en B2. Para
+cada métrica calcula la media, la desviación estándar, el mínimo y el
+máximo, y la variación porcentual entre las configuraciones comparadas. A
+partir de esos valores genera las tablas y las figuras de la
+Sección~\ref{sec:resultados}, de esta manera ningún resultado se
+transcribe manualmente al informe.
+
+Una vez terminadas las mediciones, se generó el archivo
+\texttt{data/SHA256SUMS} con el hash de cada archivo de datos crudos. Con
+el comando \texttt{python analysis/sha256\_datos.py comprobar} se puede
+verificar en cualquier momento que los datos no se modificaron después
+de medir.
+
+Todos los experimentos se ejecutaron con Docker Desktop sobre Windows,
+que ejecuta los contenedores dentro de una máquina virtual de Linux
+mediante WSL~2. Esta capa adicional de virtualización puede influir en
+los tiempos medidos frente a una ejecución directa sobre
+Linux~\cite{sobieraj2024docker}, por lo que los valores obtenidos sirven
+para comparar configuraciones entre sí en un mismo equipo, pero no como
+medidas absolutas.
