@@ -103,3 +103,27 @@
 - Limitación de la autenticación a una única cuenta de demostración.
 
 **Resultado:** 18 pruebas aprobadas sin fallos ni errores. Se comprobó la cancelación y aprobación de solicitudes con HTTP 200, el rechazo sin token con HTTP 401 y la denegación del acceso a solicitudes ajenas con HTTP 403.
+
+## 09/12/2026 — Despliegue local de SGRA
+
+**Participante:** Calderón Saltos Joseph Alexander.
+
+**Commits:**
+
+- [`5d4a810`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/5d4a81018ed106a9dee02c183bfbf49da708772e) — Configuración de infraestructura.
+- [`67bd287`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/67bd287b31ddcd605646dc6a83855beb8daa73b4) — Pasos de despliegue y acceso a Portainer.
+
+**Actividades realizadas:**
+
+- Se levantó el proyecto `sgra-pe-u2` en Docker Desktop y se revisaron sus seis contenedores con `docker compose ps`.
+- Se comprobó `GET /actuator/health` del Gateway en el puerto `18080`.
+- Se configuró el acceso inicial a Portainer y se abrió la lista de contenedores en el entorno local.
+
+**Problemas resueltos:**
+
+- El puerto `9443` no estaba disponible y se usó `19443`.
+- Al vencer el plazo de configuración inicial, se reinició Portainer y se obtuvo un token nuevo desde sus logs.
+
+**Resultado:** Gateway respondió HTTP 200 con `status: UP`. Portainer mostró cinco contenedores en `healthy` y su propio contenedor en `running`.
+
+**Evidencias:** [Compose](evidencias/despliegue/01-compose-ps.png), [estado del Gateway](evidencias/despliegue/02-gateway-health.png) y [contenedores en Portainer](evidencias/despliegue/03-portainer-contenedores.png).
