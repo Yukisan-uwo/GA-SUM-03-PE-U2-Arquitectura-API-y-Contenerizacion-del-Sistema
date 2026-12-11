@@ -85,7 +85,7 @@ def leer(relativo):
     if not ruta.exists():
         print(f"[omitido] No existe {ruta.relative_to(RAIZ)}")
         return None
-    tabla = pd.read_csv(ruta, encoding="utf-8")
+    tabla = pd.read_csv(ruta, encoding="utf-8-sig")
     faltan = set(COLUMNAS[relativo]) - set(tabla.columns)
     if faltan:
         sys.exit(f"[error] {relativo}: faltan columnas {sorted(faltan)}")
