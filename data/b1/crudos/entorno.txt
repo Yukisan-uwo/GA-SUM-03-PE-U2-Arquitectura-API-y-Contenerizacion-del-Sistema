@@ -1,0 +1,12 @@
+Fecha: 2026-12-11T17:10:18-05:00
+Usuario: mario\1ehp1895
+Equipo: Mario
+Commit: 91e11d1f8575a05b779d14242c1c10aa1e02838f
+Repeticiones por variante: 3
+Docker: 29.9.3
+Recursos Docker: 16 CPU; 7977435136 bytes RAM
+
+Imagenes base:
+FROM eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf AS build
+FROM eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
+FROM eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf

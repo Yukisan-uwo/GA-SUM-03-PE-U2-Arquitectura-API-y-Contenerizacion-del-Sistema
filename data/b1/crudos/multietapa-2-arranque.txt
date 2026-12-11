@@ -1,0 +1,3 @@
+ Container b1-4f6685c8-multietapa-2 Creating 
+ Container b1-4f6685c8-multietapa-2 Created 
+04b855dcec6bccbc22c409c1880d65b115ae588ab7963a99a8855ef8a2d24beb

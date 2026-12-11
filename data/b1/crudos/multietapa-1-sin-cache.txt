@@ -1,0 +1,587 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 93B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf
+#6 resolve docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf 0.1s done
+#6 DONE 0.1s
+
+#7 [build 2/8] WORKDIR /app
+#7 CACHED
+
+#8 [stage-1 1/5] FROM docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c
+#8 resolve docker.io/library/eclipse-temurin:21-jre-jammy@sha256:a1f290685211bdddc1bae17d9de360807e6e2c21db84111d9420416786905e9c 0.1s done
+#8 DONE 0.1s
+
+#9 [stage-1 2/5] WORKDIR /app
+#9 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 2.15kB 0.0s done
+#5 DONE 0.1s
+
+#10 [stage-1 3/5] RUN apt-get update     && apt-get install -y --no-install-recommends curl     && rm -rf /var/lib/apt/lists/*
+#10 0.909 Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+#10 0.920 Get:2 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+#10 1.814 Get:3 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [110 kB]
+#10 1.915 Get:4 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+#10 2.109 Get:5 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4,658 kB]
+#10 2.156 Get:6 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+#10 2.410 Get:7 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+#10 2.884 Get:8 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+#10 2.962 Get:9 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+#10 5.044 Get:10 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8,311 kB]
+#10 9.214 Get:11 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1,381 kB]
+#10 ...
+
+#11 [build 3/8] RUN apt-get update     && apt-get install -y --no-install-recommends curl unzip     && rm -rf /var/lib/apt/lists/*
+#11 0.916 Get:1 http://archive.ubuntu.com/ubuntu jammy InRelease [270 kB]
+#11 0.934 Get:2 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+#11 1.836 Get:3 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [8,311 kB]
+#11 1.893 Get:4 http://archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+#11 2.128 Get:5 http://archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+#11 2.365 Get:6 http://archive.ubuntu.com/ubuntu jammy/restricted amd64 Packages [164 kB]
+#11 2.475 Get:7 http://archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [266 kB]
+#11 2.874 Get:8 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1,792 kB]
+#11 4.550 Get:9 http://archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [17.5 MB]
+#11 5.099 Get:10 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [110 kB]
+#11 5.128 Get:11 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [4,658 kB]
+#11 7.695 Get:12 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1,381 kB]
+#11 ...
+
+#10 [stage-1 3/5] RUN apt-get update     && apt-get install -y --no-install-recommends curl     && rm -rf /var/lib/apt/lists/*
+#10 11.34 Get:12 http://archive.ubuntu.com/ubuntu jammy/main amd64 Packages [1,792 kB]
+#10 11.61 Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1,677 kB]
+#10 11.86 Get:14 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+#10 11.88 Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8,613 kB]
+#10 13.34 Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4,976 kB]
+#10 14.38 Get:17 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+#10 14.39 Get:18 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+#10 14.67 Fetched 50.3 MB in 14s (3,559 kB/s)
+#10 14.67 Reading package lists...
+#10 16.15 Reading package lists...
+#10 17.48 Building dependency tree...
+#10 17.83 Reading state information...
+#10 18.38 curl is already the newest version (7.81.0-1ubuntu1.30).
+#10 18.38 0 upgraded, 0 newly installed, 0 to remove and 27 not upgraded.
+#10 DONE 18.9s
+
+#11 [build 3/8] RUN apt-get update     && apt-get install -y --no-install-recommends curl unzip     && rm -rf /var/lib/apt/lists/*
+#11 14.47 Get:13 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4,976 kB]
+#11 17.17 Get:14 http://archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1,677 kB]
+#11 18.06 Get:15 http://archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [104 kB]
+#11 18.10 Get:16 http://archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [8,613 kB]
+#11 ...
+
+#12 [stage-1 4/5] RUN groupadd --system sgra     && useradd --system --gid sgra sgra
+#12 DONE 0.6s
+
+#11 [build 3/8] RUN apt-get update     && apt-get install -y --no-install-recommends curl unzip     && rm -rf /var/lib/apt/lists/*
+#11 20.77 Get:17 http://archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [35.6 kB]
+#11 20.77 Get:18 http://archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [82.9 kB]
+#11 21.05 Fetched 50.3 MB in 20s (2,454 kB/s)
+#11 21.05 Reading package lists...
+#11 22.28 Reading package lists...
+#11 23.54 Building dependency tree...
+#11 23.86 Reading state information...
+#11 24.26 curl is already the newest version (7.81.0-1ubuntu1.30).
+#11 24.26 Suggested packages:
+#11 24.26   zip
+#11 24.31 The following NEW packages will be installed:
+#11 24.31   unzip
+#11 24.72 0 upgraded, 1 newly installed, 0 to remove and 27 not upgraded.
+#11 24.72 Need to get 175 kB of archives.
+#11 24.72 After this operation, 386 kB of additional disk space will be used.
+#11 24.72 Get:1 http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 unzip amd64 6.0-26ubuntu3.2 [175 kB]
+#11 25.58 debconf: delaying package configuration, since apt-utils is not installed
+#11 25.67 Fetched 175 kB in 1s (166 kB/s)
+#11 25.77 Selecting previously unselected package unzip.
+#11 25.77 (Reading database ... 
+(Reading database ... 5%
+(Reading database ... 10%
+(Reading database ... 15%
+(Reading database ... 20%
+(Reading database ... 25%
+(Reading database ... 30%
+(Reading database ... 35%
+(Reading database ... 40%
+(Reading database ... 45%
+(Reading database ... 50%
+(Reading database ... 55%
+(Reading database ... 60%
+(Reading database ... 65%
+(Reading database ... 70%
+(Reading database ... 75%
+(Reading database ... 80%
+(Reading database ... 85%
+(Reading database ... 90%
+(Reading database ... 95%
+(Reading database ... 100%
+(Reading database ... 8182 files and directories currently installed.)
+#11 25.78 Preparing to unpack .../unzip_6.0-26ubuntu3.2_amd64.deb ...
+#11 25.79 Unpacking unzip (6.0-26ubuntu3.2) ...
+#11 25.90 Setting up unzip (6.0-26ubuntu3.2) ...
+#11 DONE 26.0s
+
+#13 [build 4/8] COPY .mvn/ .mvn/
+#13 DONE 0.2s
+
+#14 [build 5/8] COPY mvnw pom.xml ./
+#14 DONE 0.2s
+
+#15 [build 6/8] RUN chmod +x mvnw     && ./mvnw -B -ntp dependency:go-offline
+#15 4.334 [INFO] Scanning for projects...
+#15 5.440 [INFO] Loaded 24854 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+#15 8.304 [INFO] 
+#15 8.304 [INFO] --------------------< com.sgra:servicio-refuerzos >---------------------
+#15 8.305 [INFO] Building  0.0.1-SNAPSHOT
+#15 8.305 [INFO]   from pom.xml
+#15 8.305 [INFO] --------------------------------[ jar ]---------------------------------
+#15 8.314 [INFO] 
+#15 8.314 [INFO] --- dependency:3.9.0:go-offline (default-cli) @ servicio-refuerzos ---
+#15 12.36 [INFO] Resolved plugin: maven-compiler-plugin-3.14.1.jar
+#15 12.36 [INFO] Resolved plugin dependency:
+#15 12.87 [INFO]       maven-compiler-plugin-3.14.1.jar
+#15 12.87 [INFO]       asm-9.8.jar
+#15 12.87 [INFO]       maven-shared-utils-3.4.2.jar
+#15 12.87 [INFO]       maven-shared-incremental-1.1.jar
+#15 12.87 [INFO]       plexus-java-1.5.0.jar
+#15 12.87 [INFO]       plexus-compiler-api-2.15.0.jar
+#15 12.87 [INFO]       plexus-compiler-manager-2.15.0.jar
+#15 12.87 [INFO]       plexus-compiler-javac-2.15.0.jar
+#15 12.87 [INFO]       plexus-utils-4.0.2.jar
+#15 12.87 [INFO]       slf4j-api-1.7.36.jar
+#15 12.87 [INFO]       commons-io-2.11.0.jar
+#15 12.87 [INFO]       qdox-2.2.0.jar
+#15 12.87 [INFO]       javax.inject-1.jar
+#15 12.87 [INFO]       plexus-xml-3.0.1.jar
+#15 12.90 [INFO] Resolved plugin: maven-surefire-plugin-3.5.6.jar
+#15 12.90 [INFO] Resolved plugin dependency:
+#15 13.95 [INFO]       maven-surefire-plugin-3.5.6.jar
+#15 13.95 [INFO]       surefire-api-3.5.6.jar
+#15 13.95 [INFO]       surefire-extensions-api-3.5.6.jar
+#15 13.95 [INFO]       maven-surefire-common-3.5.6.jar
+#15 13.96 [INFO]       surefire-logger-api-3.5.6.jar
+#15 13.96 [INFO]       surefire-shared-utils-3.5.6.jar
+#15 13.96 [INFO]       surefire-booter-3.5.6.jar
+#15 13.96 [INFO]       maven-resolver-util-1.4.1.jar
+#15 13.96 [INFO]       maven-common-artifact-filters-3.4.0.jar
+#15 13.96 [INFO]       plexus-java-1.5.2.jar
+#15 13.96 [INFO]       surefire-extensions-spi-3.5.6.jar
+#15 13.96 [INFO]       maven-resolver-api-1.4.1.jar
+#15 13.96 [INFO]       slf4j-api-1.7.36.jar
+#15 13.96 [INFO]       asm-9.9.1.jar
+#15 13.96 [INFO]       qdox-2.2.0.jar
+#15 13.99 [INFO] Resolved plugin: maven-jar-plugin-3.4.2.jar
+#15 13.99 [INFO] Resolved plugin dependency:
+#15 15.68 [INFO]       maven-jar-plugin-3.4.2.jar
+#15 15.68 [INFO]       file-management-3.1.0.jar
+#15 15.68 [INFO]       maven-archiver-3.6.2.jar
+#15 15.68 [INFO]       plexus-archiver-4.9.2.jar
+#15 15.68 [INFO]       javax.inject-1.jar
+#15 15.68 [INFO]       slf4j-api-1.7.36.jar
+#15 15.68 [INFO]       plexus-utils-4.0.1.jar
+#15 15.68 [INFO]       commons-io-2.16.1.jar
+#15 15.68 [INFO]       plexus-interpolation-1.27.jar
+#15 15.68 [INFO]       plexus-io-3.4.2.jar
+#15 15.68 [INFO]       commons-compress-1.26.1.jar
+#15 15.68 [INFO]       commons-codec-1.16.1.jar
+#15 15.68 [INFO]       snappy-0.4.jar
+#15 15.68 [INFO]       xz-1.9.jar
+#15 15.68 [INFO]       zstd-jni-1.5.5-11.jar
+#15 15.68 [INFO]       commons-lang3-3.14.0.jar
+#15 15.71 [INFO] Resolved plugin: maven-clean-plugin-3.5.0.jar
+#15 15.71 [INFO] Resolved plugin dependency:
+#15 15.78 [INFO]       maven-clean-plugin-3.5.0.jar
+#15 15.78 [INFO]       plexus-utils-4.0.2.jar
+#15 15.81 [INFO] Resolved plugin: maven-install-plugin-3.1.4.jar
+#15 15.81 [INFO] Resolved plugin dependency:
+#15 16.10 [INFO]       maven-install-plugin-3.1.4.jar
+#15 16.10 [INFO]       maven-resolver-util-1.9.22.jar
+#15 16.10 [INFO]       plexus-utils-4.0.1.jar
+#15 16.10 [INFO]       plexus-xml-3.0.1.jar
+#15 16.10 [INFO]       maven-resolver-api-1.9.22.jar
+#15 16.14 [INFO] Resolved plugin: maven-site-plugin-3.22.0.jar
+#15 16.14 [INFO] Resolved plugin dependency:
+#15 19.52 [INFO]       maven-site-plugin-3.22.0.jar
+#15 19.52 [INFO]       maven-reporting-api-4.0.0.jar
+#15 19.52 [INFO]       maven-reporting-exec-2.0.1.jar
+#15 19.52 [INFO]       maven-shared-utils-3.4.2.jar
+#15 19.52 [INFO]       maven-resolver-transport-wagon-1.4.1.jar
+#15 19.52 [INFO]       maven-archiver-3.6.6.jar
+#15 19.52 [INFO]       plexus-archiver-4.11.0.jar
+#15 19.52 [INFO]       commons-io-2.22.0.jar
+#15 19.52 [INFO]       plexus-i18n-1.1.0.jar
+#15 19.52 [INFO]       plexus-interactivity-api-1.5.1.jar
+#15 19.52 [INFO]       plexus-utils-4.0.3.jar
+#15 19.52 [INFO]       plexus-xml-3.0.1.jar
+#15 19.52 [INFO]       doxia-sink-api-2.1.0.jar
+#15 19.52 [INFO]       doxia-core-2.1.0.jar
+#15 19.52 [INFO]       doxia-module-xhtml5-2.1.0.jar
+#15 19.52 [INFO]       doxia-module-apt-2.1.0.jar
+#15 19.52 [INFO]       doxia-module-xdoc-2.1.0.jar
+#15 19.52 [INFO]       doxia-module-fml-2.1.0.jar
+#15 19.52 [INFO]       doxia-module-markdown-2.1.0.jar
+#15 19.52 [INFO]       doxia-site-model-2.1.0.jar
+#15 19.52 [INFO]       doxia-site-renderer-2.1.0.jar
+#15 19.52 [INFO]       doxia-integration-tools-2.1.0.jar
+#15 19.52 [INFO]       commons-lang3-3.20.0.jar
+#15 19.52 [INFO]       jetty-server-9.4.58.v20250814.jar
+#15 19.52 [INFO]       jetty-http-9.4.58.v20250814.jar
+#15 19.52 [INFO]       jetty-servlet-9.4.58.v20250814.jar
+#15 19.52 [INFO]       jetty-webapp-9.4.58.v20250814.jar
+#15 19.52 [INFO]       jetty-util-9.4.58.v20250814.jar
+#15 19.52 [INFO]       slf4j-api-1.7.36.jar
+#15 19.52 [INFO]       javax.inject-1.jar
+#15 19.52 [INFO]       maven-resolver-api-1.4.1.jar
+#15 19.52 [INFO]       maven-resolver-util-1.4.1.jar
+#15 19.52 [INFO]       plexus-classworlds-2.9.0.jar
+#15 19.52 [INFO]       maven-resolver-spi-1.4.1.jar
+#15 19.52 [INFO]       wagon-provider-api-3.0.0.jar
+#15 19.52 [INFO]       plexus-interpolation-1.29.jar
+#15 19.52 [INFO]       plexus-io-3.6.0.jar
+#15 19.53 [INFO]       commons-compress-1.28.0.jar
+#15 19.53 [INFO]       xz-1.11.jar
+#15 19.53 [INFO]       zstd-jni-1.5.7-6.jar
+#15 19.53 [INFO]       flexmark-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-data-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-misc-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-sequence-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-ast-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-abbreviation-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-autolink-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-definition-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-escaped-character-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-footnotes-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-gfm-strikethrough-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-tables-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-typographic-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-wikilink-0.62.2.jar
+#15 19.53 [INFO]       flexmark-ext-yaml-front-matter-0.62.2.jar
+#15 19.53 [INFO]       jsoup-1.22.1.jar
+#15 19.53 [INFO]       annotations-26.1.0.jar
+#15 19.53 [INFO]       org.eclipse.sisu.plexus-1.0.0.jar
+#15 19.53 [INFO]       doxia-skin-model-2.1.0.jar
+#15 19.53 [INFO]       plexus-velocity-2.3.0.jar
+#15 19.53 [INFO]       velocity-engine-core-2.4.1.jar
+#15 19.53 [INFO]       velocity-tools-generic-3.1.jar
+#15 19.53 [INFO]       javax.servlet-api-3.1.0.jar
+#15 19.53 [INFO]       jetty-io-9.4.58.v20250814.jar
+#15 19.53 [INFO]       jetty-security-9.4.58.v20250814.jar
+#15 19.53 [INFO]       jetty-util-ajax-9.4.58.v20250814.jar
+#15 19.53 [INFO]       jetty-xml-9.4.58.v20250814.jar
+#15 19.53 [INFO]       commons-codec-1.19.0.jar
+#15 19.53 [INFO]       flexmark-util-builder-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-collection-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-dependency-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-format-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-html-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-visitor-0.62.2.jar
+#15 19.53 [INFO]       flexmark-util-0.62.2.jar
+#15 19.53 [INFO]       autolink-0.6.0.jar
+#15 19.53 [INFO]       org.eclipse.sisu.inject-1.0.0.jar
+#15 19.53 [INFO]       plexus-component-annotations-2.2.0.jar
+#15 19.53 [INFO]       commons-beanutils-1.9.4.jar
+#15 19.53 [INFO]       commons-digester3-3.2.jar
+#15 19.53 [INFO]       json-simple-3.0.2.jar
+#15 19.53 [INFO]       flexmark-util-options-0.62.2.jar
+#15 19.53 [INFO]       asm-9.9.1.jar
+#15 19.53 [INFO]       commons-logging-1.2.jar
+#15 19.53 [INFO]       commons-collections-3.2.2.jar
+#15 19.56 [INFO] Resolved plugin: maven-resources-plugin-3.3.1.jar
+#15 19.56 [INFO] Resolved plugin dependency:
+#15 19.95 [INFO]       maven-resources-plugin-3.3.1.jar
+#15 19.95 [INFO]       plexus-interpolation-1.26.jar
+#15 19.95 [INFO]       plexus-utils-3.5.1.jar
+#15 19.95 [INFO]       maven-filtering-3.3.1.jar
+#15 19.95 [INFO]       commons-io-2.11.0.jar
+#15 19.95 [INFO]       commons-lang3-3.12.0.jar
+#15 19.95 [INFO]       javax.inject-1.jar
+#15 19.95 [INFO]       slf4j-api-1.7.36.jar
+#15 19.95 [INFO]       plexus-build-api-0.0.7.jar
+#15 19.99 [INFO] Resolved plugin: spring-boot-maven-plugin-4.0.10.jar
+#15 19.99 [INFO] Resolved plugin dependency:
+#15 22.91 [INFO]       spring-boot-maven-plugin-4.0.10.jar
+#15 22.91 [INFO]       spring-boot-buildpack-platform-4.0.10.jar
+#15 22.91 [INFO]       spring-boot-loader-tools-4.0.10.jar
+#15 22.91 [INFO]       maven-common-artifact-filters-3.4.0.jar
+#15 22.91 [INFO]       plexus-build-api-0.0.7.jar
+#15 22.91 [INFO]       spring-core-7.0.11.jar
+#15 22.91 [INFO]       spring-context-7.0.11.jar
+#15 22.91 [INFO]       maven-shade-plugin-3.6.0.jar
+#15 22.91 [INFO]       jna-platform-5.17.0.jar
+#15 22.91 [INFO]       commons-compress-1.27.1.jar
+#15 22.91 [INFO]       httpclient5-5.5.2.jar
+#15 22.91 [INFO]       tomlj-1.0.0.jar
+#15 22.91 [INFO]       jackson-databind-3.1.8.jar
+#15 22.91 [INFO]       slf4j-api-1.7.36.jar
+#15 22.91 [INFO]       maven-resolver-util-1.4.1.jar
+#15 22.91 [INFO]       commons-logging-1.3.5.jar
+#15 22.91 [INFO]       jspecify-1.0.1.jar
+#15 22.91 [INFO]       spring-aop-7.0.11.jar
+#15 22.91 [INFO]       spring-beans-7.0.11.jar
+#15 22.91 [INFO]       spring-expression-7.0.11.jar
+#15 22.91 [INFO]       micrometer-observation-1.16.9.jar
+#15 22.91 [INFO]       plexus-utils-3.5.1.jar
+#15 22.91 [INFO]       asm-9.7.jar
+#15 22.91 [INFO]       asm-commons-9.7.jar
+#15 22.91 [INFO]       jdom2-2.0.6.1.jar
+#15 22.91 [INFO]       commons-io-2.16.1.jar
+#15 22.92 [INFO]       jdependency-2.10.jar
+#15 22.92 [INFO]       jna-5.17.0.jar
+#15 22.92 [INFO]       commons-codec-1.17.1.jar
+#15 22.92 [INFO]       commons-lang3-3.16.0.jar
+#15 22.92 [INFO]       httpcore5-5.3.6.jar
+#15 22.92 [INFO]       httpcore5-h2-5.3.6.jar
+#15 22.92 [INFO]       antlr4-runtime-4.7.2.jar
+#15 22.92 [INFO]       jsr305-3.0.2.jar
+#15 22.92 [INFO]       jackson-annotations-2.21.jar
+#15 22.92 [INFO]       jackson-core-3.1.8.jar
+#15 22.92 [INFO]       maven-resolver-api-1.4.1.jar
+#15 22.92 [INFO]       micrometer-commons-1.16.9.jar
+#15 22.92 [INFO]       asm-tree-9.7.jar
+#15 22.95 [INFO] Resolved plugin: maven-deploy-plugin-3.1.4.jar
+#15 22.95 [INFO] Resolved plugin dependency:
+#15 22.99 [INFO]       maven-deploy-plugin-3.1.4.jar
+#15 22.99 [INFO]       plexus-utils-4.0.1.jar
+#15 22.99 [INFO]       plexus-xml-3.0.1.jar
+#15 22.99 [INFO]       maven-resolver-util-1.9.22.jar
+#15 22.99 [INFO]       maven-resolver-api-1.9.22.jar
+#15 23.24 [INFO] Loaded 24854 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+#15 24.52 [WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-security-oauth2-resource-server-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-webmvc-test-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: flyway-database-postgresql-11.14.1.jar
+#15 30.63 [INFO] Resolved dependency: postgresql-42.7.14.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-webmvc-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-actuator-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-jdbc-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-flyway-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-starter-security-4.0.10.jar
+#15 30.63 [INFO] Resolved dependency: spring-boot-security-oauth2-resource-server-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-jackson-test-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-test-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-webmvc-test-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-resttestclient-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: flyway-core-11.14.1.jar
+#15 30.64 [INFO] Resolved dependency: checker-qual-3.55.1.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-jackson-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-tomcat-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-http-converter-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-webmvc-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-micrometer-metrics-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-actuator-autoconfigure-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-health-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: micrometer-observation-1.16.9.jar
+#15 30.64 [INFO] Resolved dependency: micrometer-jakarta9-1.16.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-jdbc-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: HikariCP-7.0.2.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-flyway-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-logging-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-autoconfigure-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: jakarta.annotation-api-3.0.0.jar
+#15 30.64 [INFO] Resolved dependency: snakeyaml-2.5.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-security-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-aop-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-oauth2-jose-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-oauth2-resource-server-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-test-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-test-autoconfigure-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: json-path-2.10.0.jar
+#15 30.64 [INFO] Resolved dependency: jakarta.xml.bind-api-4.0.5.jar
+#15 30.64 [INFO] Resolved dependency: json-smart-2.6.1.jar
+#15 30.64 [INFO] Resolved dependency: assertj-core-3.27.7.jar
+#15 30.64 [INFO] Resolved dependency: awaitility-4.3.0.jar
+#15 30.64 [INFO] Resolved dependency: hamcrest-3.0.jar
+#15 30.64 [INFO] Resolved dependency: junit-jupiter-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: mockito-core-5.20.0.jar
+#15 30.64 [INFO] Resolved dependency: mockito-junit-jupiter-5.20.0.jar
+#15 30.64 [INFO] Resolved dependency: jsonassert-1.5.3.jar
+#15 30.64 [INFO] Resolved dependency: spring-core-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-test-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: xmlunit-core-2.10.4.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-web-server-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-web-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: jackson-databind-2.21.8.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-jackson-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-starter-tomcat-runtime-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-tomcat-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-servlet-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-webmvc-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-micrometer-metrics-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-actuator-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: jspecify-1.0.1.jar
+#15 30.64 [INFO] Resolved dependency: micrometer-commons-1.16.9.jar
+#15 30.64 [INFO] Resolved dependency: micrometer-core-1.16.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-sql-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-transaction-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-jdbc-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: slf4j-api-2.0.20.jar
+#15 30.64 [INFO] Resolved dependency: logback-classic-1.5.38.jar
+#15 30.64 [INFO] Resolved dependency: log4j-to-slf4j-2.25.5.jar
+#15 30.64 [INFO] Resolved dependency: jul-to-slf4j-2.0.20.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-config-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-web-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-beans-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-context-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-core-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-oauth2-core-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: nimbus-jose-jwt-10.4.jar
+#15 30.64 [INFO] Resolved dependency: jakarta.activation-api-2.1.4.jar
+#15 30.64 [INFO] Resolved dependency: accessors-smart-2.6.1.jar
+#15 30.64 [INFO] Resolved dependency: byte-buddy-1.17.8.jar
+#15 30.64 [INFO] Resolved dependency: junit-jupiter-api-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: junit-jupiter-params-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: junit-jupiter-engine-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: byte-buddy-agent-1.17.8.jar
+#15 30.64 [INFO] Resolved dependency: objenesis-3.3.jar
+#15 30.64 [INFO] Resolved dependency: android-json-0.0.20131108.vaadin1.jar
+#15 30.64 [INFO] Resolved dependency: commons-logging-1.3.6.jar
+#15 30.64 [INFO] Resolved dependency: jackson-annotations-2.21.jar
+#15 30.64 [INFO] Resolved dependency: jackson-core-2.21.8.jar
+#15 30.64 [INFO] Resolved dependency: jackson-databind-3.1.8.jar
+#15 30.64 [INFO] Resolved dependency: tomcat-embed-core-11.0.27.jar
+#15 30.64 [INFO] Resolved dependency: tomcat-embed-el-11.0.27.jar
+#15 30.64 [INFO] Resolved dependency: tomcat-embed-websocket-11.0.27.jar
+#15 30.64 [INFO] Resolved dependency: spring-expression-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-micrometer-observation-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: HdrHistogram-2.2.2.jar
+#15 30.64 [INFO] Resolved dependency: LatencyUtils-2.0.3.jar
+#15 30.64 [INFO] Resolved dependency: spring-boot-persistence-4.0.10.jar
+#15 30.64 [INFO] Resolved dependency: spring-tx-7.0.11.jar
+#15 30.64 [INFO] Resolved dependency: logback-core-1.5.38.jar
+#15 30.64 [INFO] Resolved dependency: log4j-api-2.25.5.jar
+#15 30.64 [INFO] Resolved dependency: spring-security-crypto-7.0.9.jar
+#15 30.64 [INFO] Resolved dependency: asm-9.11.1.jar
+#15 30.64 [INFO] Resolved dependency: opentest4j-1.3.0.jar
+#15 30.64 [INFO] Resolved dependency: junit-platform-commons-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: apiguardian-api-1.1.2.jar
+#15 30.64 [INFO] Resolved dependency: junit-platform-engine-6.0.3.jar
+#15 30.64 [INFO] Resolved dependency: jackson-core-3.1.8.jar
+#15 30.64 [INFO] ------------------------------------------------------------------------
+#15 30.64 [INFO] BUILD SUCCESS
+#15 30.65 [INFO] ------------------------------------------------------------------------
+#15 30.65 [INFO] Total time:  26.362 s
+#15 30.65 [INFO] Finished at: 2026-12-11T22:13:14Z
+#15 30.65 [INFO] ------------------------------------------------------------------------
+#15 DONE 31.5s
+
+#16 [build 7/8] COPY src/ src/
+#16 DONE 0.2s
+
+#17 [build 8/8] RUN ./mvnw -B -ntp clean package
+#17 2.190 [INFO] Scanning for projects...
+#17 2.351 [INFO] Loaded 24854 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+#17 3.122 [INFO] 
+#17 3.122 [INFO] --------------------< com.sgra:servicio-refuerzos >---------------------
+#17 3.123 [INFO] Building  0.0.1-SNAPSHOT
+#17 3.123 [INFO]   from pom.xml
+#17 3.123 [INFO] --------------------------------[ jar ]---------------------------------
+#17 3.770 [INFO] Loaded 24854 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+#17 4.878 [WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+#17 5.206 [INFO] 
+#17 5.206 [INFO] --- clean:3.5.0:clean (default-clean) @ servicio-refuerzos ---
+#17 5.333 [INFO] 
+#17 5.333 [INFO] --- resources:3.3.1:resources (default-resources) @ servicio-refuerzos ---
+#17 5.523 [INFO] Copying 2 resources from src/main/resources to target/classes
+#17 5.549 [INFO] Copying 2 resources from src/main/resources to target/classes
+#17 5.558 [INFO] 
+#17 5.558 [INFO] --- compiler:3.14.1:compile (default-compile) @ servicio-refuerzos ---
+#17 5.787 [INFO] Recompiling the module because of changed source code.
+#17 5.802 [INFO] Compiling 8 source files with javac [debug parameters release 21] to target/classes
+#17 8.485 [INFO] /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java: /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java uses or overrides a deprecated API.
+#17 8.485 [INFO] /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java: Recompile with -Xlint:deprecation for details.
+#17 8.487 [INFO] 
+#17 8.487 [INFO] --- resources:3.3.1:testResources (default-testResources) @ servicio-refuerzos ---
+#17 8.499 [INFO] skip non existing resourceDirectory /app/src/test/resources
+#17 8.499 [INFO] 
+#17 8.499 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ servicio-refuerzos ---
+#17 8.528 [INFO] Recompiling the module because of changed dependency.
+#17 8.533 [INFO] Compiling 2 source files with javac [debug parameters release 21] to target/test-classes
+#17 9.657 [INFO] 
+#17 9.657 [INFO] --- surefire:3.5.6:test (default-test) @ servicio-refuerzos ---
+#17 10.01 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#17 10.99 [INFO] 
+#17 10.99 [INFO] -------------------------------------------------------
+#17 10.99 [INFO]  T E S T S
+#17 10.99 [INFO] -------------------------------------------------------
+#17 12.73 [INFO] Running com.sgra.refuerzos.SolicitudesControllerTests
+#17 12.89 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#17 13.28 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#17 13.28 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#17 13.28 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#17 13.28 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#17 13.30 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#17 15.37 [INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.602 s -- in com.sgra.refuerzos.SolicitudesControllerTests
+#17 15.37 [INFO] Running com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#17 15.69 22:13:31.173 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgra.refuerzos.ServicioRefuerzosApplicationTests]: ServicioRefuerzosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#17 15.99 22:13:31.507 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgra.refuerzos.ServicioRefuerzosApplication for test class com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#17 16.19 22:13:31.654 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgra.refuerzos.ServicioRefuerzosApplicationTests]: ServicioRefuerzosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#17 16.19 22:13:31.660 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgra.refuerzos.ServicioRefuerzosApplication for test class com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#17 16.90 
+#17 16.90   .   ____          _            __ _ _
+#17 16.90  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#17 16.90 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#17 16.90  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#17 16.90   '  |____| .__|_| |_|_| |_\__, | / / / /
+#17 16.90  =========|_|==============|___/=/_/_/_/
+#17 16.90 
+#17 16.90  :: Spring Boot ::               (v4.0.10)
+#17 16.90 
+#17 17.00 2026-12-11T22:13:32.525Z  INFO 189 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : Starting ServicioRefuerzosApplicationTests using Java 21.0.13.1 with PID 189 (started by root in /app)
+#17 17.00 2026-12-11T22:13:32.531Z  INFO 189 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : No active profile set, falling back to 1 default profile: "default"
+#17 21.01 2026-12-11T22:13:36.513Z  INFO 189 --- [servicio-refuerzos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#17 21.21 2026-12-11T22:13:36.673Z  INFO 189 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : Started ServicioRefuerzosApplicationTests in 4.886 seconds (process running for 9.993)
+#17 21.46 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.097 s -- in com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#17 21.53 [INFO] 
+#17 21.53 [INFO] Results:
+#17 21.53 [INFO] 
+#17 21.53 [INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+#17 21.53 [INFO] 
+#17 21.54 [INFO] 
+#17 21.54 [INFO] --- jar:3.4.2:jar (default-jar) @ servicio-refuerzos ---
+#17 21.91 [INFO] Building jar: /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar
+#17 22.02 [INFO] 
+#17 22.02 [INFO] --- spring-boot:4.0.10:repackage (repackage) @ servicio-refuerzos ---
+#17 22.62 [INFO] Replacing main artifact /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#17 22.62 [INFO] The original artifact has been renamed to /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar.original
+#17 22.62 [INFO] ------------------------------------------------------------------------
+#17 22.62 [INFO] BUILD SUCCESS
+#17 22.62 [INFO] ------------------------------------------------------------------------
+#17 22.62 [INFO] Total time:  20.471 s
+#17 22.62 [INFO] Finished at: 2026-12-11T22:13:38Z
+#17 22.62 [INFO] ------------------------------------------------------------------------
+#17 DONE 23.1s
+
+#18 [stage-1 5/5] COPY --from=build /app/target/*.jar app.jar
+#18 DONE 0.5s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 1.7s done
+#19 exporting manifest sha256:b53bdb2d8faa4df441752195cb1c371b775b1b61d1a08a204d772270c2004bb5 0.1s done
+#19 exporting config sha256:b3b7c5a0cc7cd4152b090d1ae1d800aa036140a1237a9d9f293ace84a29540ce 0.1s done
+#19 exporting attestation manifest sha256:9dcf63dc5c06173663afebf114f19bb3c520c44d38450eabd092425a6d543ba6 0.1s done
+#19 exporting manifest list sha256:7ad7f703001bacb78d0e2bb97bef0dfeaace4fb6e9099dda9b299b22bea0c95b
+#19 exporting manifest list sha256:7ad7f703001bacb78d0e2bb97bef0dfeaace4fb6e9099dda9b299b22bea0c95b 0.1s done
+#19 naming to docker.io/sgra/refuerzos-b1:multietapa done
+#19 unpacking to docker.io/sgra/refuerzos-b1:multietapa
+#19 unpacking to docker.io/sgra/refuerzos-b1:multietapa 0.5s done
+#19 DONE 2.5s

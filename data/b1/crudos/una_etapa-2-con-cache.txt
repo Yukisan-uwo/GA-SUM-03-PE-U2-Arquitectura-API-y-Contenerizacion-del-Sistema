@@ -1,0 +1,144 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.single-stage
+#1 DONE 0.0s
+
+#1 [internal] load build definition from Dockerfile.single-stage
+#1 transferring dockerfile: 811B done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 93B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/9] FROM docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf
+#5 resolve docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:d8f38a1b0dd10ea48bfdd161614157d29ef6154ca86371446dcd54cadcda8faf 0.1s done
+#5 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 2.19kB 0.0s done
+#4 DONE 0.1s
+
+#6 [5/9] COPY mvnw pom.xml ./
+#6 CACHED
+
+#7 [2/9] WORKDIR /app
+#7 CACHED
+
+#8 [3/9] RUN apt-get update     && apt-get install -y --no-install-recommends curl unzip     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [4/9] COPY .mvn/ .mvn/
+#9 CACHED
+
+#10 [6/9] RUN chmod +x mvnw     && ./mvnw -B -ntp dependency:go-offline
+#10 CACHED
+
+#11 [7/9] COPY src/ src/
+#11 DONE 1.4s
+
+#12 [8/9] RUN ./mvnw -B -ntp clean package     && mv target/*.jar app.jar
+#12 2.233 [INFO] Scanning for projects...
+#12 2.395 [INFO] Loaded 24854 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+#12 2.828 [INFO] 
+#12 2.828 [INFO] --------------------< com.sgra:servicio-refuerzos >---------------------
+#12 2.829 [INFO] Building  0.0.1-SNAPSHOT
+#12 2.829 [INFO]   from pom.xml
+#12 2.829 [INFO] --------------------------------[ jar ]---------------------------------
+#12 3.260 [INFO] Loaded 24854 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+#12 4.132 [WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+#12 4.346 [INFO] 
+#12 4.346 [INFO] --- clean:3.5.0:clean (default-clean) @ servicio-refuerzos ---
+#12 4.431 [INFO] 
+#12 4.431 [INFO] --- resources:3.3.1:resources (default-resources) @ servicio-refuerzos ---
+#12 4.547 [INFO] Copying 2 resources from src/main/resources to target/classes
+#12 4.565 [INFO] Copying 2 resources from src/main/resources to target/classes
+#12 4.570 [INFO] 
+#12 4.570 [INFO] --- compiler:3.14.1:compile (default-compile) @ servicio-refuerzos ---
+#12 4.730 [INFO] Recompiling the module because of changed source code.
+#12 4.740 [INFO] Compiling 8 source files with javac [debug parameters release 21] to target/classes
+#12 6.472 [INFO] /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java: /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java uses or overrides a deprecated API.
+#12 6.472 [INFO] /app/src/main/java/com/sgra/refuerzos/ErrorSolicitud.java: Recompile with -Xlint:deprecation for details.
+#12 6.472 [INFO] 
+#12 6.472 [INFO] --- resources:3.3.1:testResources (default-testResources) @ servicio-refuerzos ---
+#12 6.482 [INFO] skip non existing resourceDirectory /app/src/test/resources
+#12 6.482 [INFO] 
+#12 6.482 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ servicio-refuerzos ---
+#12 6.500 [INFO] Recompiling the module because of changed dependency.
+#12 6.502 [INFO] Compiling 2 source files with javac [debug parameters release 21] to target/test-classes
+#12 7.090 [INFO] 
+#12 7.090 [INFO] --- surefire:3.5.6:test (default-test) @ servicio-refuerzos ---
+#12 7.327 [INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+#12 7.964 [INFO] 
+#12 7.964 [INFO] -------------------------------------------------------
+#12 7.964 [INFO]  T E S T S
+#12 7.964 [INFO] -------------------------------------------------------
+#12 8.892 [INFO] Running com.sgra.refuerzos.SolicitudesControllerTests
+#12 8.976 Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+#12 9.257 OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+#12 9.271 WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+#12 9.271 WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+#12 9.271 WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+#12 9.271 WARNING: Dynamic loading of agents will be disallowed by default in a future release
+#12 10.63 [INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.715 s -- in com.sgra.refuerzos.SolicitudesControllerTests
+#12 10.63 [INFO] Running com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#12 10.88 22:17:22.732 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgra.refuerzos.ServicioRefuerzosApplicationTests]: ServicioRefuerzosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#12 11.08 22:17:22.953 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgra.refuerzos.ServicioRefuerzosApplication for test class com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#12 11.18 22:17:23.052 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.sgra.refuerzos.ServicioRefuerzosApplicationTests]: ServicioRefuerzosApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+#12 11.18 22:17:23.055 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.sgra.refuerzos.ServicioRefuerzosApplication for test class com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#12 11.58 
+#12 11.58   .   ____          _            __ _ _
+#12 11.58  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+#12 11.58 ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+#12 11.58  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+#12 11.58   '  |____| .__|_| |_|_| |_\__, | / / / /
+#12 11.58  =========|_|==============|___/=/_/_/_/
+#12 11.58 
+#12 11.58  :: Spring Boot ::               (v4.0.10)
+#12 11.58 
+#12 11.58 2026-12-11T22:17:23.458Z  INFO 187 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : Starting ServicioRefuerzosApplicationTests using Java 21.0.13.1 with PID 187 (started by root in /app)
+#12 11.58 2026-12-11T22:17:23.460Z  INFO 187 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : No active profile set, falling back to 1 default profile: "default"
+#12 13.79 2026-12-11T22:17:25.678Z  INFO 187 --- [servicio-refuerzos] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+#12 13.89 2026-12-11T22:17:25.782Z  INFO 187 --- [servicio-refuerzos] [           main] c.s.r.ServicioRefuerzosApplicationTests  : Started ServicioRefuerzosApplicationTests in 2.668 seconds (process running for 5.844)
+#12 14.08 [INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.466 s -- in com.sgra.refuerzos.ServicioRefuerzosApplicationTests
+#12 14.14 [INFO] 
+#12 14.14 [INFO] Results:
+#12 14.14 [INFO] 
+#12 14.14 [INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0
+#12 14.14 [INFO] 
+#12 14.14 [INFO] 
+#12 14.14 [INFO] --- jar:3.4.2:jar (default-jar) @ servicio-refuerzos ---
+#12 14.45 [INFO] Building jar: /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar
+#12 14.51 [INFO] 
+#12 14.51 [INFO] --- spring-boot:4.0.10:repackage (repackage) @ servicio-refuerzos ---
+#12 14.91 [INFO] Replacing main artifact /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#12 14.91 [INFO] The original artifact has been renamed to /app/target/servicio-refuerzos-0.0.1-SNAPSHOT.jar.original
+#12 14.91 [INFO] ------------------------------------------------------------------------
+#12 14.91 [INFO] BUILD SUCCESS
+#12 14.91 [INFO] ------------------------------------------------------------------------
+#12 14.91 [INFO] Total time:  12.713 s
+#12 14.91 [INFO] Finished at: 2026-12-11T22:17:26Z
+#12 14.91 [INFO] ------------------------------------------------------------------------
+#12 DONE 15.4s
+
+#13 [9/9] RUN groupadd --system sgra     && useradd --system --gid sgra sgra
+#13 DONE 0.6s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.7s done
+#14 exporting manifest sha256:78f53ecc9fa7a347614ece6dbbd7e279b6626234d6fe2215ac81cb36da38dff9 0.1s done
+#14 exporting config sha256:d3838f71121e90355bd4dcfc9552074f22b42987ab79b2b18bb6ccf71764d778 0.1s done
+#14 exporting attestation manifest sha256:09e568409a0e34eba3a9fe22aaeb2a9768accbdc17484eb8c1c5e3f58faf0503 0.1s done
+#14 exporting manifest list sha256:c75752ff25dded8cc4e98012bf7c6cc81522866709c1edbf8a523ecef7e1b25a
+#14 exporting manifest list sha256:c75752ff25dded8cc4e98012bf7c6cc81522866709c1edbf8a523ecef7e1b25a 0.1s done
+#14 naming to docker.io/sgra/refuerzos-b1:una-etapa done
+#14 unpacking to docker.io/sgra/refuerzos-b1:una-etapa
+#14 unpacking to docker.io/sgra/refuerzos-b1:una-etapa 2.8s done
+#14 DONE 4.9s

@@ -191,3 +191,18 @@
 - El primer intento de autenticación devolvió HTTP 401. Se agregó al script el argumento `--desde-compose` para usar la contraseña demo de la configuración local.
 
 **Resultado:** HTTP 504 con PostgreSQL detenido en las cinco corridas, mientras Refuerzos figuraba `healthy`. El contador de reinicios subió de 0 a 5 y el promedio de recuperación hasta HTTP 200 fue 6,813 s.
+
+## 11/12/2026 — Ejecución experimental B1
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Ejecución de una corrida piloto para verificar el funcionamiento del script experimental.
+- Preparación del entorno de ejecución con PostgreSQL y Académico activos.
+- Ejecución de tres repeticiones por cada variante de construcción.
+- Medición de los tiempos de construcción con y sin caché.
+- Registro del tamaño de las imágenes y los tiempos de arranque hasta healthy.
+- Generación del CSV y conservación de los registros originales.
+
+**Resultado:** se completaron las seis corridas experimentales. La imagen de una etapa obtuvo un tamaño medio de 989,815 MB, mientras que la multietapa obtuvo 467,720 MB, lo que representa una reducción del 52,75 % y confirma la hipótesis planteada.
