@@ -206,3 +206,25 @@
 - Generación del CSV y conservación de los registros originales.
 
 **Resultado:** se completaron las seis corridas experimentales. La imagen de una etapa obtuvo un tamaño medio de 989,815 MB, mientras que la multietapa obtuvo 467,720 MB, lo que representa una reducción del 52,75 % y confirma la hipótesis planteada.
+
+## 11/12/2026 — Documentación y análisis del experimento B1
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Análisis e interpretación de los resultados obtenidos en B1.
+- Comparación de los tiempos medios de construcción y arranque.
+- Incorporación de dos referencias bibliográficas con DOI.
+- Redacción de los objetivos, hipótesis y procedimiento experimental.
+- Documentación de los Dockerfiles y sus decisiones de implementación.
+- Elaboración de la discusión, amenazas a la validez y conclusión de B1.
+- Actualización de la tabla de aportes y declaración de uso de IA.
+- Integración de los cambios del informe mediante Git rebase.
+
+**Problemas resueltos:**
+
+- Conflictos en los archivos de protocolo, discusión y conclusiones debido a modificaciones simultáneas.
+- Integración de los apartados B1 y B2 sin perder las contribuciones de los integrantes.
+
+**Resultado:** se completaron los apartados individuales del informe LaTeX y se comprobó su incorporación al repositorio.
