@@ -14,7 +14,21 @@
 \subsection{Orquestación con Docker Compose}
 % Responsable: Joseph. Servicios, redes, volumen de PostgreSQL, depends_on
 % con service_healthy, política de reinicio, variables del .env y Portainer.
-\pendiente{decisiones principales del docker-compose.yml}
+El archivo \path|docker-compose.yml| levanta PostgreSQL, RabbitMQ, Académico, Refuerzos, el Gateway y Portainer. El volumen \path|datos-postgres| conserva la base cuando se reinicia PostgreSQL. RabbitMQ y Portainer también tienen volúmenes propios. Las redes internas \path|sgra-datos| y \path|sgra-mensajes| conectan a los servicios con la base y el broker, respectivamente. El Gateway se conecta con Refuerzos por \path|sgra-interna|. Portainer usa su red de monitoreo y el socket de Docker para mostrar el estado de los contenedores.
+
+\begin{lstlisting}[caption={Política de reinicio y dependencias de Refuerzos en Compose.}]
+servicio-refuerzos:
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    servicio-academico:
+      condition: service_healthy
+\end{lstlisting}
+
+La línea 2 aplica la política de reinicio que se comprueba en B2. En el arranque, \texttt{depends\_on} (líneas 3 a 7) hace que Compose espere a que PostgreSQL y Académico estén saludables antes de iniciar Refuerzos. El chequeo de PostgreSQL ejecuta \texttt{SELECT 1} en \path|db_refuerzos| con el usuario de Refuerzos. El Gateway espera a que Refuerzos esté saludable.
+
+Los puertos del Gateway y Portainer se publican en \texttt{127.0.0.1} y se pueden ajustar en \path|.env|. En el despliegue del 9 de diciembre se usaron los puertos \texttt{18080} y \texttt{19443}, respectivamente. El repositorio contiene \path|.env.example| como guía y las credenciales se configuran en el \path|.env| local.
 
 \subsection{Balanceo y escalado}
 % Responsable: Roger. Configuración del balanceador y de las réplicas.

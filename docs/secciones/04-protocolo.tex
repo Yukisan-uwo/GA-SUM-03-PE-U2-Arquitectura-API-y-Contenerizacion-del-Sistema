@@ -12,7 +12,7 @@
 \textbf{Experimento} & \textbf{Sistema operativo} & \textbf{Procesador} & \textbf{Memoria} & \textbf{Docker} \\
 \midrule
 B1 (Mario) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
-B2 (Joseph) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
+B2 (Joseph) & Windows, compilación 26200 & AMD Ryzen 5 9600X & 15,1~GiB visibles para Windows & CLI 29.9.3, Compose v5.7.0 \\
 B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
 \bottomrule
 \end{tabularx}
@@ -25,7 +25,15 @@ B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{ver
 
 \subsection{B2. Recuperación ante fallos}
 % Responsable: Joseph.
-\pendiente{procedimiento, herramientas, repeticiones y condiciones de B2}
+Se usa una réplica de Refuerzos y una misma solicitud de prueba para las cinco corridas. El script \path|experimentos/b2/medir_b2.py| inicia sesión como el estudiante dueño de la solicitud y consulta \path|/api/v1/solicitudes/{id}| a través del Gateway. La referencia es HTTP 200 con PostgreSQL y Refuerzos en estado \texttt{healthy}.
+
+\begin{enumerate}
+  \item Se detiene PostgreSQL con Docker Compose. A los 60 segundos se consulta la solicitud y se registra el código HTTP, el mensaje observado y el último estado de salud de Refuerzos. Cuando no hay respuesta HTTP, se registra el error de conexión en el CSV.
+  \item Se inicia PostgreSQL y se verifica otra vez la disponibilidad de la consulta. Después se envía \texttt{SIGTERM} al proceso Java de Refuerzos desde su contenedor.
+  \item Se mide el tiempo desde el envío de la señal hasta el primer HTTP 200 tras comprobar que aumentó el contador de reinicios y que Refuerzos y PostgreSQL están en \texttt{healthy}. El límite de espera es de 120 segundos. El script muestra los eventos \texttt{die} y \texttt{start} para corroborar el reinicio.
+\end{enumerate}
+
+El sondeo de recuperación intenta revisar el estado cada segundo y cada petición HTTP tiene un plazo de 5 segundos. El script guarda la observación de PostgreSQL en \path|data/b2/b2_caida_bd.csv| y los tiempos en \path|data/b2/b2_reinicio.csv|.
 
 \subsection{B3. Escalado horizontal}
 % Responsable: Roger. Herramienta de carga, número de solicitudes,

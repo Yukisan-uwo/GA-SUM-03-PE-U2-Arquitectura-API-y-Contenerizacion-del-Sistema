@@ -14,9 +14,9 @@
 \subsection{B2. Recuperación ante fallos}
 % Responsable: Joseph. Puede tomar la hipótesis ya escrita en
 % experimentos/b2/README.md.
-\textbf{Objetivo.} \pendiente{objetivo de B2}
+\textbf{Objetivo.} Observar la respuesta del Gateway cuando se detiene PostgreSQL y medir cuánto tarda en recuperarse la consulta de solicitudes luego de terminar el proceso Java de Refuerzos.
 
-\textbf{Hipótesis.} \pendiente{hipótesis cuantificada de B2}
+\textbf{Hipótesis.} Con PostgreSQL detenido, la consulta de una solicitud existente devolverá un error HTTP de servidor (5xx). Al terminar Java, la política \texttt{unless-stopped} reiniciará Refuerzos y la consulta volverá a responder HTTP 200 dentro de 120 segundos. Ambas hipótesis se contrastan en cinco corridas.
 
 \subsection{B3. Escalado horizontal}
 % Responsable: Roger.

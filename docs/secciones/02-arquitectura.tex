@@ -2,16 +2,15 @@
 
 % Responsable: Joseph (contenedores, redes y volúmenes) y Roger (balanceador).
 % El diagrama va en docs/figuras/ y se inserta con \includegraphics.
-\pendiente{descripción de los contenedores, redes y volúmenes desplegados}
+La Figura~\ref{fig:arquitectura} muestra el despliegue con una réplica de Refuerzos que se usó en B2. El Gateway y Portainer se abren desde el mismo equipo. El Gateway atiende las solicitudes de la API, mientras que Portainer consulta el estado de los contenedores mediante el socket de Docker.
 
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=\linewidth]{arquitectura-despliegue.pdf}
-%   \caption{Contenedores, redes y volúmenes del sistema desplegado.}
-%   \label{fig:arquitectura}
-% \end{figure}
-\pendiente{diagrama de contenedores, redes y volúmenes}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{arquitectura-despliegue.pdf}
+  \caption{Contenedores, redes y volúmenes del despliegue de B2.}
+  \label{fig:arquitectura}
+\end{figure}
 
 \subsection{Relación con la arquitectura de la entrega 2}
 % Responsable: Joseph.
-\pendiente{qué componentes de la arquitectura de la entrega 2 se desplegaron y cuáles quedaron fuera}
+De la entrega 2 del PFC-SGRA se conservaron el Gateway, Refuerzos, Académico, PostgreSQL y RabbitMQ. Para esta práctica se agregó Portainer al despliegue local. Espacios, Identidad y Notificaciones figuran en el contrato de la entrega 2 y quedaron fuera de B2 como servicios independientes.

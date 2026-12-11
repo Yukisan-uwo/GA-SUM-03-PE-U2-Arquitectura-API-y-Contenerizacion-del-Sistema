@@ -14,7 +14,9 @@
 \tablagenerada{b2_caida_bd}
 \tablagenerada{b2_reinicio}
 \figuragenerada{b2_recuperacion}{Tiempo de recuperación de Refuerzos en cada repetición.}{fig:b2}
-\pendiente{lectura de los resultados de B2}
+Con PostgreSQL detenido, el Gateway respondió HTTP 504 en las cinco corridas. En ese momento Docker mostraba Refuerzos en \texttt{healthy}. Al iniciar PostgreSQL, la consulta volvió a responder HTTP 200 en cada corrida.
+
+Después de terminar el proceso Java, Docker registró los eventos \texttt{die} y \texttt{start} de Refuerzos en cada corrida. El contador de reinicios pasó de 0 a 5 y la consulta volvió a responder HTTP 200 tras cada reinicio. Los tiempos de las cinco corridas aparecen en la Figura~\ref{fig:b2}.
 
 \subsection{B3. Escalado horizontal}
 % Responsable: Roger.
