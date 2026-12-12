@@ -1,4 +1,4 @@
-"""Genera o comprueba data/SHA256SUMS con los hashes de los CSV crudos.
+"""Genera o comprueba data/SHA256SUMS con los hashes de los datos crudos.
 
 El formato es el mismo de la herramienta sha256sum de Linux y Git Bash:
     <hash>  <ruta relativa a data/>
@@ -27,18 +27,21 @@ def hash_de(ruta):
     return calculo.hexdigest()
 
 
+EXCLUIDOS = {"SHA256SUMS", ".gitkeep"}
+
+
 def datos_crudos():
-    """Todos los CSV y TXT bajo data/, en orden estable."""
+    """Todos los archivos de datos bajo data/, en orden estable."""
     return sorted(
         ruta for ruta in DATOS.rglob("*")
-        if ruta.is_file() and ruta.suffix.lower() in {".csv", ".txt"}
+        if ruta.is_file() and ruta.name not in EXCLUIDOS
     )
 
 
 def generar():
     rutas = datos_crudos()
     if not rutas:
-        sys.exit("No hay archivos CSV o TXT en data/.")
+        sys.exit("No hay archivos de datos en data/.")
     lineas = [f"{hash_de(r)}  {r.relative_to(DATOS).as_posix()}" for r in rutas]
     ARCHIVO.write_text("\n".join(lineas) + "\n", encoding="utf-8", newline="\n")
     print(f"SHA256SUMS generado con {len(lineas)} archivos:")
