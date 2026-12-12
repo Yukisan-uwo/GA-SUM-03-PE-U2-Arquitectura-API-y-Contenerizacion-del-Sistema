@@ -20,9 +20,19 @@
 
 Se utiliza como punto de partida la implementación correspondiente a la entrega 2 del PFC-SGRA.
 
-- Repositorio: https://github.com/Yukisan-uwo/PFC-SGRA
+- Repositorio de origen: https://github.com/Yukisan-uwo/PFC-SGRA
 - Commit base: `7340cdd5ddfc9d43efe3e1d397d76b8ae26407d3`
-- Contrato de referencia del PFC: https://github.com/Yukisan-uwo/PFC-SGRA/blob/7340cdd5ddfc9d43efe3e1d397d76b8ae26407d3/api/openapi.yaml 
+- Contrato de referencia: [OpenAPI del PFC](https://github.com/Yukisan-uwo/PFC-SGRA/blob/7340cdd5ddfc9d43efe3e1d397d76b8ae26407d3/api/openapi.yaml)
+
+### Incorporación del código existente
+
+El commit [`8eb42e8`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/8eb42e8), realizado el 8 de diciembre de 2026, corresponde a la incorporación del código existente de la entrega 2 del PFC.
+
+Este commit registra 18.025 líneas añadidas debido a la importación de los microservicios Refuerzos y Académico, el API Gateway, el contrato OpenAPI y los archivos de configuración del despliegue.
+
+De los archivos añadidos, 71 coinciden íntegramente con los del commit de origen y representan 17.959 líneas.
+
+Las adaptaciones realizadas específicamente para esta práctica se encuentran registradas en los commits posteriores y en la bitácora del equipo.
 
 ## Levantar la infraestructura
 
@@ -103,20 +113,22 @@ Copia el valor de `setup_token` al formulario, crea el usuario administrador con
 
 ## Experimentos
 
-- B1: efecto del multi-stage build.
-- B2: recuperación ante fallos.
-- B3: escalado horizontal.
+Los procedimientos, requisitos y comandos necesarios para reproducir cada experimento se encuentran en los siguientes documentos:
 
-## Estructura del repositorio
+| Experimento | Protocolo | Datos originales |
+|---|---|---|
+| B1. Efecto del multi-stage build | [Instrucciones](experimentos/b1/README.md) | [Datos B1](data/b1/) |
+| B2. Recuperación ante fallos | [Instrucciones](experimentos/b2/README.md) | [Datos B2](data/b2/) |
+| B3. Escalado horizontal | [Instrucciones](experimentos/b3/README.md) y [protocolo](experimentos/b3/protocolo.md) | [Datos B3](data/b3/) |
 
-- `src/`: código de los microservicios.
-- `gateway/`: API Gateway.
-- `docker/`: configuración de infraestructura.
-- `experimentos/`: scripts experimentales.
-- `data/`: datos crudos de los experimentos.
-- `analysis/`: procesamiento de resultados, tablas y gráficos.
-- `docs/`: contrato de la práctica e informe LaTeX.
-- `evidencias/`: capturas de ejecución.
+Las nuevas ejecuciones deben realizarse en una copia de trabajo independiente, conservando los datos originales de la práctica.
+
+La integridad de los 53 archivos de datos experimentales se comprueba mediante:
+
+```cmd
+python analysis/sha256_datos.py comprobar
+```
+
 ## Pruebas de la API con Postman
 
 1. Levanta el sistema con `docker compose up -d --build --wait`.
@@ -155,3 +167,14 @@ pdflatex main
 ```
 
 El informe incluye las tablas y figuras de `analysis/`, por lo que el script de análisis debe ejecutarse antes de compilar si los datos cambiaron. El resultado es `docs/main.pdf`.
+
+## Video de demostración
+
+Video grupal de la implementación, despliegue, pruebas funcionales y experimentación del SGRA: https://youtu.be/_Aa157QHHtw
+
+## Informe final
+
+- [Informe de la práctica experimental (PDF)](docs/main.pdf)
+- [Resultados consolidados](analysis/resumen.csv)
+- [Bitácora del equipo](BITACORA.md)
+- [Evidencias de ejecución](evidencias/)
