@@ -346,3 +346,25 @@
 - El índice ocupaba algo más de una página y dejaba una página casi vacía. Se redujo su tamaño de letra.
 
 **Resultado:** Tablas, figuras y `SHA256SUMS` generados a partir de los datos reales, informe final de 19 páginas compilando sin errores desde un clon limpio y PDF publicado en el repositorio.
+
+## 12/12/2026 — Video de demostración y cierre de la práctica
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Preparación y grabación de la intervención individual sobre
+  la implementación de Refuerzos, el Dockerfile multietapa
+  y los resultados del experimento B1.
+- Revisión del repositorio y de los requisitos de entrega.
+- Documentación de la procedencia del código base importado
+  desde la entrega 2 del PFC-SGRA.
+- Incorporación de los enlaces a los protocolos experimentales,
+  resultados, informe final y evidencias en el README.
+- Publicación del video grupal de 6 minutos y 55 segundos
+  e incorporación de su enlace al repositorio.
+- Comprobación de la entrega del PDF de una página en el SGA.
+
+**Commit:** [`fb51e6a`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/fb51e6a).
+
+**Resultado:** documentación y evidencias de la práctica completadas, video publicado y entrega realizada dentro del plazo establecido.
