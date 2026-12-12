@@ -313,3 +313,36 @@
   con DOI verificable.
 
 **Resultado:** se completaron los apartados grupales asignados, fundamentando las decisiones de despliegue en los resultados experimentales obtenidos por el equipo.
+
+## 12/12/2026 — Procesamiento de resultados, integridad de datos e integración final del informe
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:**
+
+- [`16528a0`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/16528a0) — Incluye en SHA256SUMS todos los archivos de data, no solo CSV y TXT.
+- [`7194074`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/7194074) — Genera tablas, figuras y resumen de B1, B2 y B3 con el script de análisis.
+- [`43d32b0`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/43d32b0) — Genera SHA256SUMS de los datos crudos de B1, B2 y B3.
+- [`323c9d7`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/323c9d7) — Agrega evidencia de la comprobación de SHA256SUMS.
+- [`21a44ae`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/21a44ae) — Integra las referencias de B3 en referencias.bib y elimina el archivo separado.
+- [`7c8a755`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/7c8a755) — Reduce el tamaño del índice para que ocupe una sola página.
+- [`dcc8e0e`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/dcc8e0e) — Completa la declaración de uso de IA.
+- [`8ba0395`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/8ba0395) — Agrega el PDF compilado del informe final.
+
+**Actividades realizadas:**
+
+- Generación con el script de análisis de las tablas, las figuras y el resumen de valores de B1, B2 y B3.
+- Generación y comprobación del archivo `data/SHA256SUMS` con el hash de los 53 archivos de datos crudos.
+- Verificación en Crossref de las referencias aportadas por Roger, Mario y Joseph, e integración de las de B3 en `referencias.bib`. El informe quedó con 10 referencias, todas citadas.
+- Revisión de que los valores citados en los textos de resultados y conclusiones coincidieran con las tablas generadas.
+- Grabación de mi parte del video.
+- Compilación del informe final y comprobación de que compila sin errores desde un clon limpio del repositorio.
+
+**Problemas resueltos:**
+
+- El script de hashes solo incluía archivos CSV y TXT, por lo que los seis archivos JSON de entorno de B3 habrían quedado sin comprobación. Se modificó para incluir todos los archivos de `data/`.
+- Durante una ejecución de Postman, el inicio de sesión del docente respondió 429 por superar el límite de cinco inicios de sesión por minuto del Gateway. Se esperó un minuto antes de volver a ejecutar la colección.
+- Al volver a ejecutar el script de análisis, los PDF de las figuras aparecieron como modificados porque Matplotlib guarda la fecha de generación, aunque el contenido era el mismo. Se descartaron esos cambios con `git restore`.
+- El índice ocupaba algo más de una página y dejaba una página casi vacía. Se redujo su tamaño de letra.
+
+**Resultado:** Tablas, figuras y `SHA256SUMS` generados a partir de los datos reales, informe final de 19 páginas compilando sin errores desde un clon limpio y PDF publicado en el repositorio.
