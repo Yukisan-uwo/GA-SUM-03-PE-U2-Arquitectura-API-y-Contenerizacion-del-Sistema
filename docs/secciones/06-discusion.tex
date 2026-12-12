@@ -33,6 +33,13 @@ de reinicios, que Refuerzos volviera a \texttt{healthy} y que el Gateway
 devolviera HTTP 200. Las tres condiciones se cumplieron dentro de
 los 120 segundos previstos en las cinco corridas.
 
+Soldani et al.~\cite{soldani2025cascading} muestran cómo los registros
+de las interacciones entre servicios ayudan a explicar la propagación
+de fallos. Vayghan et al.~\cite{vayghan2021availability} distinguen entre
+reiniciar una instancia y recuperar el servicio. En B2, volver a obtener
+HTTP 200 tras el reinicio permitió comprobar que la consulta funcionaba
+de nuevo a través del Gateway.
+
 \textbf{B3 (Roger).}
 No se cumplió la mejora esperada: tres réplicas redujeron el rendimiento
 medio y aumentaron la latencia y el P95, aunque mantuvieron 0\,\% de
