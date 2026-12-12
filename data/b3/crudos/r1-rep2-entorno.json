@@ -1,0 +1,70 @@
+{
+  "fecha_hora": "2026-12-12T03:01:24.202310-05:00",
+  "replicas": 1,
+  "repeticion": 2,
+  "total_solicitudes": 500,
+  "concurrencia": 20,
+  "calentamiento_solicitudes": 30,
+  "endpoint": "http://127.0.0.1:28080/api/v1/solicitudes",
+  "limite_usuario": 10000,
+  "usuario_sistema": "roger",
+  "maquina": "omarchy",
+  "sistema": "Linux-7.3.6-17-omarchy-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "cpu_logicas": 8,
+  "memoria_total_bytes": 33520701440,
+  "hey_sha256": "be9a2558d3ff86e9c187c419e71574c833e1310f4bc2f9080555763c2c35dd41",
+  "script_sha256": "8fa3c85b085818b38bb53f93328f42b2a41b9805945aa2ec934343d0d27ee46d",
+  "docker": "29.10.1",
+  "compose": "5.8.1",
+  "contenedores": {
+    "/roger-b3-validacion-servicio-refuerzos-1": {
+      "imagen": "sha256:49779dfc06774d08f176022dcbc02d2fa2b3c1635857dcc66b53017d68bce78b",
+      "redes": {
+        "roger-b3-validacion_sgra-datos": "172.26.0.6",
+        "roger-b3-validacion_sgra-interna": "172.25.0.2",
+        "roger-b3-validacion_sgra-mensajes": "172.24.0.2"
+      }
+    },
+    "/roger-b3-validacion-api-gateway-1": {
+      "imagen": "sha256:16f0082b08ab72ef59e57eed57b64bda42aec1adec2914d557be1e1628e1b00b",
+      "redes": {
+        "roger-b3-validacion_sgra-interna": "172.25.0.3"
+      }
+    },
+    "/roger-b3-validacion-balanceador-refuerzos-1": {
+      "imagen": "sha256:30f1c0d78e0ad60901648be663a710bdadf19e4c10ac6782c235200619158284",
+      "redes": {
+        "roger-b3-validacion_sgra-interna": "172.25.0.4"
+      }
+    },
+    "/roger-b3-validacion-postgres-1": {
+      "imagen": "sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9",
+      "redes": {
+        "roger-b3-validacion_sgra-datos": "172.26.0.5"
+      }
+    },
+    "/roger-b3-validacion-servicio-academico-1": {
+      "imagen": "sha256:00412ea0f513cda46456c4aa36a7f0e5ebeb5b64cf9505092353373dd25786af",
+      "redes": {
+        "roger-b3-validacion_sgra-datos": "172.26.0.4",
+        "roger-b3-validacion_sgra-interna": "172.25.0.7"
+      }
+    }
+  },
+  "archivos_sha256": {
+    "docker-compose.yml": "3eb97dccc9601d0c3caeae5013a4ff24d78a5f417d55d33ec584bd0c1e2095a6",
+    "compose.escalado.yml": "dcc160c77e8fc6faaad99da600e450227ea0a4a3db69bc5f1314cdcc8a93a996",
+    "docker/nginx/refuerzos.conf": "0d14904ec08e27b237905e364cbf79397cc0971d54e8030672e07ac35e714e86"
+  },
+  "contenedores_activos": [
+    "roger-b3-validacion-api-gateway-1 sgra/api-gateway:e2",
+    "roger-b3-validacion-balanceador-refuerzos-1 nginx:1.28.0-alpine",
+    "roger-b3-validacion-servicio-refuerzos-1 sgra/servicio-refuerzos:e2-base",
+    "roger-b3-validacion-servicio-academico-1 sgra/servicio-academico:e2-base",
+    "roger-b3-validacion-postgres-1 postgres:17",
+    "songmirror ghcr.io/ahnafnafee/songmirror:latest"
+  ],
+  "revision_git": "f591fc5a7c58655309b1458cbde403c3e228602b",
+  "estado_git": "M gateway/src/main/java/com/sgra/gateway/RateLimitFilter.java\n M gateway/src/main/java/com/sgra/gateway/SecurityConfig.java\n?? compose.escalado.yml\n?? data/b3/b3_carga.csv\n?? data/b3/crudos/\n?? docker/nginx/\n?? experimentos/b3/README.md\n?? experimentos/b3/medir_b3.py\n?? experimentos/b3/protocolo.md\n?? experimentos/b3/test_medir_b3.py"
+}
