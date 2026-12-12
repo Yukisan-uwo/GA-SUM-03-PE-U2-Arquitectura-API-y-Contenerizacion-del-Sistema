@@ -228,3 +228,34 @@
 - Integración de los apartados B1 y B2 sin perder las contribuciones de los integrantes.
 
 **Resultado:** se completaron los apartados individuales del informe LaTeX y se comprobó su incorporación al repositorio.
+
+
+## 11/12/2026 — Redacción del informe, referencias e integración de resultados de B1 y B2
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:**
+
+- [`7e5a7a1`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/7e5a7a1) — Agrega referencias verificadas sobre pruebas de APIs REST y rendimiento de Docker.
+- [`644d0a3`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/644d0a3) — Redacta los apartados de contrato, pruebas de Postman, procesamiento de datos, conclusión y declaración de IA.
+- [`5a296a3`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/5a296a3) — Agrega al README las instrucciones de pruebas con Postman, análisis y compilación del informe.
+- [`cc73e21`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/cc73e21) — Muestra solo la ruta del endpoint en la tabla de B2.
+- [`332f1a5`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/332f1a5) — Muestra la variación porcentual con dos decimales y signo menos tipográfico.
+- [`6c883f6`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/6c883f6) — Ajusta la declaración de uso de IA.
+- [`0f3e92a`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/0f3e92a) — Completa la fila de aportes de Mera.
+
+**Actividades realizadas:**
+
+- Búsqueda de dos referencias de 2022 y 2024 sobre pruebas de APIs REST y rendimiento de Docker, y verificación de sus datos en Crossref.
+- Redacción de los apartados de correspondencia con el contrato, pruebas automatizadas en Postman, procesamiento de los datos, conclusión y declaración de uso de IA.
+- Incorporación al README de las instrucciones para ejecutar la colección de Postman, el análisis de resultados y la compilación del informe.
+- Procesamiento de los datos de B1 y B2 con el script de análisis y compilación del informe con las tablas y figuras generadas, sin errores.
+- Verificación en Crossref de las dos referencias aportadas por Mario.
+
+**Problemas resueltos:**
+
+- La tabla de B2 mostraba la URL completa del endpoint, con la dirección y el puerto local, y se salía del margen. Se modificó el script para mostrar solo la ruta.
+- La tabla de B1 mostraba la variación porcentual con un decimal, mientras que el texto de resultados usaba dos. Se cambió el script a dos decimales para que coincidan, y se reemplazó el guion por un signo menos tipográfico.
+- La tabla de correspondencia no incluía la operación de listado de solicitudes, que sí está en el contrato. Se agregó para que coincida con las cinco operaciones documentadas.
+
+**Resultado:** Apartados propios del informe redactados, resultados de B1 y B2 procesados y el informe compila sin errores. Queda pendiente procesar B3 y generar `SHA256SUMS` cuando lleguen sus datos.
