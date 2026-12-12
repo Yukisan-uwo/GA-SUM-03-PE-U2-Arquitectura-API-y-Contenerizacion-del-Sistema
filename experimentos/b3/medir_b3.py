@@ -159,7 +159,7 @@ def main():
             if respuesta.status != 200:
                 raise ValueError("Falló el calentamiento")
             respuesta.read()
-    fecha = datetime.now().astimezone().isoformat(timespec="seconds")
+    fecha = datetime.now().astimezone().isoformat(timespec="microseconds")
     metadatos = {
         "fecha_hora": fecha, "replicas": args.replicas,
         "repeticion": args.repeticion, "total_solicitudes": 500,
