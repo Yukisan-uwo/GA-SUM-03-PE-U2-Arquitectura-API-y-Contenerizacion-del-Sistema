@@ -119,10 +119,11 @@ def cambio_pct(antes, despues):
 
 
 def num(valor, decimales=2):
-    """Número con coma decimal para el informe en español."""
+    """Número con coma decimal y signo menos tipográfico para el informe."""
     if pd.isna(valor):
         return "--"
-    return f"{valor:.{decimales}f}".replace(".", "{,}")
+    texto = f"{valor:.{decimales}f}".replace(".", "{,}")
+    return texto.replace("-", "$-$", 1) if texto.startswith("-") else texto
 
 
 def escribir_tabla(nombre, titulo, etiqueta, columnas, filas, nota=None):
@@ -212,7 +213,7 @@ def analizar_b1():
             f"{nombre} ({unidad})",
             f"{num(una['media'])} $\\pm$ {num(una['de'])}",
             f"{num(multi['media'])} $\\pm$ {num(multi['de'])}",
-            f"{num(variacion, 1)}\\,\\%",
+            f"{num(variacion)}\\,\\%",
         ])
         resumen.append(("B1", f"{columna}_una_etapa", una["media"], unidad))
         resumen.append(("B1", f"{columna}_multietapa", multi["media"], unidad))
@@ -339,7 +340,7 @@ def analizar_b3():
             f"{nombre} ({unidad.replace('%', chr(92) + '%')})",
             f"{num(a['media'])} $\\pm$ {num(a['de'])}",
             f"{num(b['media'])} $\\pm$ {num(b['de'])}",
-            f"{num(variacion, 1)}\\,\\%" if pd.notna(variacion) else "--",
+            f"{num(variacion)}\\,\\%" if pd.notna(variacion) else "--",
         ])
         resumen.append(("B3", f"{columna}_{menor}_replica", a["media"], unidad))
         resumen.append(("B3", f"{columna}_{mayor}_replicas", b["media"], unidad))
