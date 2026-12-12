@@ -83,13 +83,20 @@ configuraciones expandidas que contengan secretos.
 
 ## Estado
 
-Se propone esta configuración para integrar y comprobar el balanceo.
-Este documento no acredita una ejecución real ni resultados de B3. La prueba
-de salud de Nginx solo verifica el balanceador. El protocolo, el script de carga
-y las mediciones se incorporarán antes de presentar resultados cuantificados.
+La integración local se comprobó con una y tres réplicas: login HTTP 200,
+rechazo HTTP 401 sin token y con token inválido, y consulta HTTP 200 con JWT
+válido. Con tres réplicas, 30 consultas autenticadas produjeron 30 respuestas
+HTTP 200 y los logs de Nginx registraron 10 solicitudes hacia cada réplica.
+Esta verificación no es el experimento B3 ni acredita el despliegue de RabbitMQ
+y Portainer. La prueba de salud de Nginx solo verifica el balanceador.
+
+El [protocolo B3](protocolo.md) fija la hipótesis, condiciones y orden de las
+seis corridas antes de medir. `medir_b3.py` ejecuta una corrida con hey v0.1.5,
+conserva sus salidas y genera el CSV compatible con el análisis del proyecto.
+`test_medir_b3.py` comprueba el parser con entradas sintéticas, no experimentales.
+Las mediciones B3 y sus conclusiones cuantificadas siguen pendientes.
 
 ## Uso de inteligencia artificial
 
-Se utilizó asistencia de IA para preparar la configuración de balanceo,
-parametrizar el límite del Gateway y redactar instrucciones. Esta asistencia
-no constituye evidencia de ejecución, revisión personal ni mediciones reales.
+Se utilizó asistencia de IA para preparar la configuración de balanceo, 
+preparar el protocolo, el script de carga y el parser.
