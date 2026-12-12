@@ -48,8 +48,13 @@ recursos. Esto respalda la necesidad de evaluar la asignación con
 mediciones, pero no demuestra la causa del resultado de B3.
 
 \subsection{Decisión de contenerización y despliegue para el PFC}
-% Responsable: todo el equipo; redacta quien se acuerde.
-\pendiente{decisión que toma el equipo a partir de los resultados}
+A partir de los resultados obtenidos en B1, se propone mantener la construcción multietapa para el despliegue de Refuerzos. La reducción del tamaño de la imagen fue del 52,75\,\%, pasando de 989,82 MB a 467,72 MB. Esto permite distribuir una imagen más ligera sin conservar herramientas de compilación que no son necesarias durante la ejecución del microservicio.
+
+Respecto a la recuperación ante fallos, se propone conservar Docker Compose, los volúmenes persistentes y la política de reinicio automático. En B2 se obtuvo un tiempo medio de recuperación de 6,81 segundos. Sin embargo, se observó que Refuerzos podía mantenerse en estado \texttt{healthy} mientras PostgreSQL estaba detenido. Por ello, se considera necesario diferenciar las comprobaciones de funcionamiento del proceso de aquellas que determinan si el servicio está preparado para atender solicitudes.
+
+En cuanto al escalado horizontal, se propone conservar la configuración de Nginx como alternativa de despliegue, pero mantener inicialmente una réplica de Refuerzos en el entorno local. En B3, el rendimiento disminuyó de 578,10 a 331,88 solicitudes por segundo al utilizar tres réplicas, lo que representa una reducción del 42,59\,\%.
+
+Antes de aumentar el número de réplicas en el PFC, será necesario evaluar el consumo de CPU, memoria y las conexiones a PostgreSQL bajo diferentes niveles de carga. La revisión de Dogani et al.~\cite{dogani2023autoscaling} permite fundamentar esta decisión, puesto que el escalado debe considerar la demanda y los recursos disponibles. También se mantendrá el límite predeterminado de 60 solicitudes por minuto por usuario en el Gateway. El valor de 10000 utilizado en B3 corresponde exclusivamente a las condiciones del experimento.
 
 \subsection{Amenazas a la validez}
 

@@ -293,3 +293,23 @@
 **Evidencias:** respaldos de las cuatro corridas en `data/b3/crudos/`, capturas correspondientes en `evidencias/b3/` y `07-restauracion.png`.
 
 **Commit de datos y evidencias:** [`8535d09`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/8535d094b954c19cc93553535312f569353da7f0).
+
+
+## 12/12/2026 — Fundamentación conceptual y decisiones de despliegue
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Revisión de los resultados consolidados de B1, B2 y B3.
+- Redacción del objetivo general de la práctica.
+- Elaboración de la propuesta de contenerización y despliegue
+  para el PFC.
+- Análisis de las transparencias de distribución presentes
+  en el SGRA.
+- Relación entre escalado horizontal, tolerancia a fallos
+  y disponibilidad.
+- Consulta de dos referencias bibliográficas adicionales
+  con DOI verificable.
+
+**Resultado:** se completaron los apartados grupales asignados, fundamentando las decisiones de despliegue en los resultados experimentales obtenidos por el equipo.

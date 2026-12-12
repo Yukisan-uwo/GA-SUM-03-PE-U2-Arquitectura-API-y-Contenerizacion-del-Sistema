@@ -1,9 +1,38 @@
 \section{Relación con los conceptos de la unidad}
 
 \subsection{Transparencias de distribución}
-% Responsable: por acordar en el equipo.
-\pendiente{transparencias que gana el sistema con la contenerización y el balanceo}
+La contenerización y el balanceo de carga permiten ocultar algunos detalles de la distribución del SGRA. Desde la perspectiva del cliente, no es necesario conocer la ubicación de cada contenedor ni la cantidad de instancias que intervienen en el procesamiento de una solicitud.
+
+Söylemez et al.~\cite{soylemez2022microservices} identifican el descubrimiento de servicios, el API Gateway y los mecanismos de tolerancia a fallos como elementos importantes en las arquitecturas de microservicios.
+
+En el sistema implementado se identifican las siguientes transparencias:
+
+\begin{itemize}
+
+    \item \textbf{Transparencia de acceso.} El cliente utiliza las mismas operaciones HTTP y estructuras JSON independientemente de cómo se encuentre desplegado Refuerzos. El API Gateway mantiene el punto de entrada y permite acceder a los endpoints sin establecer una comunicación directa con cada contenedor.
+
+    \item \textbf{Transparencia de ubicación.} Los servicios se comunican mediante los nombres definidos en Docker Compose, sin depender directamente de direcciones IP fijas. Por ejemplo, el balanceador Nginx utiliza el nombre del servicio Refuerzos para localizar sus instancias mediante el DNS interno de Docker.
+
+    \item \textbf{Transparencia de replicación.} El cliente utiliza el mismo endpoint tanto con una como con tres réplicas. Nginx selecciona la instancia que atenderá cada petición sin que el cliente tenga que intervenir en esa decisión. En B3, los registros del balanceador permitieron comprobar la distribución de las solicitudes entre las tres instancias.
+
+    \item \textbf{Transparencia de fallos parcial.} La política de reinicio automático permite recuperar Refuerzos después de la terminación de su proceso Java. No obstante, los fallos no quedan completamente ocultos, debido a que durante la caída de PostgreSQL se recibieron respuestas HTTP 504.
+
+    \item \textbf{Transparencia de persistencia.} Los datos de las solicitudes permanecen almacenados en PostgreSQL mediante un volumen persistente. El cliente no necesita conocer la ubicación física de los archivos de la base de datos ni gestionar su conservación cuando se reinicia un contenedor.
+
+\end{itemize}
+
+La contenerización también favorece la portabilidad del microservicio, puesto que sus dependencias y condiciones de ejecución se encuentran definidas en el Dockerfile. Sin embargo, esto no implica que el rendimiento sea idéntico en todos los equipos.
 
 \subsection{Escalado horizontal y disponibilidad}
-% Responsable: por acordar en el equipo.
-\pendiente{relación entre el escalado horizontal y la disponibilidad}
+
+El escalado horizontal consiste en aumentar el número de instancias de un servicio para distribuir las solicitudes entre ellas. En el SGRA, esta capacidad se implementó mediante Docker Compose y Nginx, permitiendo ejecutar una o tres réplicas de Refuerzos sin modificar el contrato REST utilizado por el cliente.
+
+La replicación puede contribuir a la disponibilidad al permitir que otras instancias continúen atendiendo solicitudes cuando una deja de funcionar, siempre que el balanceador pueda identificar y excluir las instancias que no están disponibles.
+
+La tolerancia a fallos en sistemas distribuidos requiere mecanismos de detección, recuperación y adaptación ante la ocurrencia de errores~\cite{kirti2024fault}. Por tanto, la replicación y el reinicio automático son mecanismos complementarios, pero no garantizan por sí solos la disponibilidad de todo el sistema.
+
+En la arquitectura evaluada, PostgreSQL, el Gateway y Nginx siguen siendo componentes compartidos. Si alguno de ellos deja de funcionar, las réplicas de Refuerzos pueden quedar impedidas de atender correctamente las solicitudes. Además, todas las instancias se ejecutaron en un mismo equipo, por lo que una falla de esa máquina afectaría al despliegue completo.
+
+Los resultados de B3 muestran que el balanceo funcionó correctamente, aunque el aumento del número de réplicas no mejoró el rendimiento bajo la carga aplicada. Por otra parte, B2 permitió comprobar la recuperación automática del microservicio, pero no una disponibilidad continua durante el fallo de la base de datos.
+
+Para futuras entregas del PFC se propone evaluar la distribución de réplicas en diferentes nodos, la redundancia de los componentes compartidos y la incorporación de mecanismos que permitan detectar instancias no disponibles antes de dirigirles solicitudes.
