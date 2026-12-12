@@ -14,3 +14,20 @@ La Figura~\ref{fig:arquitectura} muestra el despliegue con una réplica de Refue
 \subsection{Relación con la arquitectura de la entrega 2}
 % Responsable: Joseph.
 De la entrega 2 del PFC-SGRA se conservaron el Gateway, Refuerzos, Académico, PostgreSQL y RabbitMQ. Para esta práctica se agregó Portainer al despliegue local. Espacios, Identidad y Notificaciones figuran en el contrato de la entrega 2 y quedaron fuera de B2 como servicios independientes.
+
+\subsection{Balanceador en el despliegue de B3}
+
+En B3 se añadió Nginx entre el Gateway y Refuerzos. El cliente accede
+únicamente al Gateway, que mantiene la autenticación JWT y la limitación
+por usuario. Nginx distribuye las consultas mediante round-robin entre
+una o tres réplicas de Refuerzos; estas conservan la validación JWT
+y utilizan la misma base PostgreSQL.
+
+El escalado se realiza en un único host: aumenta el número de procesos
+del servicio, no la capacidad física disponible. Esto es distinto de
+distribuir las réplicas entre nodos independientes. Las revisiones sobre
+escalado de contenedores distinguen la asignación de recursos de la
+política de escalado y del comportamiento de la carga
+\cite{dogani2023autoscaling}.
+Las pruebas dirigidas de B3 no iniciaron RabbitMQ ni Portainer y no
+constituyen una validación del despliegue colectivo completo.

@@ -13,7 +13,7 @@
 \midrule
 B1 (Mario) & Windows 11 Home (10.0.26300) & AMD Ryzen 7 7730U, 8 núcleos y 16 hilos & 15,34 GiB (7,43 GiB para Docker) & Engine 29.9.3, Compose v5.7.1 \\
 B2 (Joseph) & Windows, compilación 26200 & AMD Ryzen 5 9600X & 15,1~GiB visibles para Windows & CLI 29.9.3, Compose v5.7.0 \\
-B3 (Roger) & \pendiente{SO} & \pendiente{CPU} & \pendiente{RAM} & \pendiente{versión} \\
+B3 (Roger) & Linux/Omarchy, kernel 7.3.6-17 & x86\_64, 8 CPU lógicas & 31,22 GiB visibles & Engine 29.10.1, Compose 5.8.1 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -101,7 +101,37 @@ tiempos en \path|data/b2/b2_reinicio.csv|.
 
 \subsection{B3. Escalado horizontal}
 % Responsable: Roger.
-\pendiente{procedimiento, herramientas, repeticiones y condiciones de B3}
+Se utilizó hey v0.1.5 mediante \path|experimentos/b3/medir_b3.py| para
+consultar \path|GET /api/v1/solicitudes| con JWT válido de
+\texttt{estudiante.demo}. El recorrido fue cliente, Gateway, Nginx y
+Refuerzos, con PostgreSQL compartido. Se ejecutaron 500 solicitudes con
+20 clientes por corrida y tres repeticiones por configuración.
+El orden fue 1/r1, 3/r1, 3/r2, 1/r2, 1/r3 y 3/r3.
+
+Cada corrida obtuvo su propio token y realizó 30 consultas de
+calentamiento excluidas de las métricas. Se comprobaron la salud y el
+número de réplicas antes de medir; tras escalar se esperaron al menos
+10 segundos para estabilizar el DNS. Se dejó una pausa mínima de
+60 segundos entre corridas, sin vaciar ni modificar los datos.
+Las mediciones se realizaron entre el 11 y el 12 de diciembre de 2026;
+no constituyen una sesión continua.
+
+El límite por usuario se elevó de 60 a 10000 en ambas configuraciones
+para evitar que los HTTP 429 midieran la restricción del Gateway en
+lugar del escalado. El límite de login no cambió. Al finalizar se
+restauraron el límite 60 y una réplica.
+
+El CSV original se conserva en \path|data/b3/b3_carga.csv| y los
+24 respaldos en \path|data/b3/crudos/|. Por corrida se guardaron stdout
+de hey, stderr, entorno JSON y logs Nginx con un corte temporal de
+microsegundos posterior al calentamiento. Los destinos se contrastaron
+con las IP de los contenedores; las capturas están en
+\path|evidencias/b3/|. Las pruebas preliminares quedaron fuera del CSV.
+
+Se convirtió a milisegundos la media y el P95 reportados por hey.
+El error se definió como $100(500-n_{200})/500$.
+Los P95 se resumen por corrida: su promedio no es el P95 conjunto
+de las 1500 solicitudes de una configuración.
 
 \subsection{Procesamiento de los datos}
 % Responsable: Mera.
@@ -126,9 +156,9 @@ Una vez terminadas todas las mediciones, se generará el archivo
 el comando \texttt{python analysis/sha256\_datos.py comprobar} se puede
 verificar que los datos no se modificaron después de medir.
 
-Todos los experimentos se ejecutaron con Docker Desktop sobre Windows,
-que ejecuta los contenedores dentro de una máquina virtual de Linux
-mediante WSL~2. Esta capa adicional de virtualización puede influir en
+Los experimentos B1 y B2 se ejecutaron sobre Windows con Docker Desktop;
+B3 utilizó Docker Engine directamente sobre Linux/Omarchy, sin Docker
+Desktop. La capa adicional de virtualización de Docker Desktop puede influir en
 los tiempos medidos frente a una ejecución directa sobre
 Linux~\cite{sobieraj2024docker}, por lo que los valores obtenidos sirven
 para comparar configuraciones entre sí en un mismo equipo, pero no como

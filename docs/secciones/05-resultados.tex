@@ -32,4 +32,15 @@ Después de terminar el proceso Java, Docker registró los eventos \texttt{die} 
 % Responsable: Roger.
 \tablagenerada{b3_resumen}
 \figuragenerada{b3_comparacion}{Latencia, percentil 95, rendimiento y errores con una y tres réplicas.}{fig:b3}
-\pendiente{lectura de los resultados de B3}
+Las seis corridas completaron las 3000 solicitudes con HTTP 200 y
+0\,\% de errores. Con una réplica, los logs registraron 500 solicitudes
+al mismo destino por corrida. Con tres réplicas, cada corrida distribuyó
+500 solicitudes entre tres destinos, con 166 o 167 por destino.
+
+Las medias de las tres corridas fueron 34,77 frente a 59,10 ms de
+latencia, 55,67 frente a 106,13 ms de P95 por corrida y 578,10 frente
+a 331,88 solicitudes/s, para una y tres réplicas, respectivamente.
+El rendimiento medio disminuyó un 42,59\,\%; la latencia media aumentó
+un 69,99\,\% y el promedio de los P95 aumentó un 90,66\,\%.
+Estos valores resumen las corridas, no una distribución de latencias
+individuales combinada.

@@ -259,3 +259,37 @@
 - La tabla de correspondencia no incluía la operación de listado de solicitudes, que sí está en el contrato. Se agregó para que coincida con las cinco operaciones documentadas.
 
 **Resultado:** Apartados propios del informe redactados, resultados de B1 y B2 procesados y el informe compila sin errores. Queda pendiente procesar B3 y generar `SHA256SUMS` cuando lleguen sus datos.
+
+## 11/12/2026 — Primeras corridas definitivas B3
+
+**Participante:** García Sangoquiza Roger Steven.
+
+**Intervalo documentado:** 22:35:07–22:48:35 (UTC−05:00). Delimita las evidencias disponibles, no horas de dedicación continua.
+
+**Actividades realizadas:**
+
+- Comprobación de los servicios saludables y ejecución de las corridas 1 réplica/repetición 1 y 3 réplicas/repetición 1.
+- Revisión de los resultados del CSV y de la distribución por destino en los logs de Nginx.
+- Captura de evidencias con usuario, equipo y fecha.
+
+**Resultado:** 1000 solicitudes medidas, 20 clientes por corrida y cero errores.
+
+**Evidencias:** `data/b3/crudos/r1-rep1-*`, `data/b3/crudos/r3-rep1-*` y capturas correspondientes en `evidencias/b3/`.
+
+## 12/12/2026 — Finalización de B3 y restauración
+
+**Participante:** García Sangoquiza Roger Steven.
+
+**Intervalo documentado:** 02:53:05–03:17:39 (UTC−05:00). Delimita las evidencias disponibles, no horas de dedicación continua.
+
+**Actividades realizadas:**
+
+- Comprobación de salud y ejecución de 3 réplicas/repetición 2, 1 réplica/repetición 2, 1 réplica/repetición 3 y 3 réplicas/repetición 3.
+- Revisión individual y acumulada del CSV y de los destinos registrados por Nginx.
+- Captura de evidencias y restauración de una réplica con límite por usuario a 60.
+
+**Resultado:** 2000 solicitudes adicionales sin errores; conjunto final de seis corridas y 3000 solicitudes. Configuración normal restaurada.
+
+**Evidencias:** respaldos de las cuatro corridas en `data/b3/crudos/`, capturas correspondientes en `evidencias/b3/` y `07-restauracion.png`.
+
+**Commit de datos y evidencias:** [`8535d09`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/8535d094b954c19cc93553535312f569353da7f0).

@@ -19,6 +19,12 @@
 
 \subsection{B3. Escalado horizontal}
 % Responsable: Roger.
-\textbf{Objetivo.} \pendiente{objetivo de B3}
+\textbf{Objetivo.} Comparar la latencia media, el P95, el rendimiento y los
+errores de la consulta autenticada de solicitudes con una y tres réplicas
+de Refuerzos, manteniendo el mismo Gateway, balanceador y base de datos.
 
-\textbf{Hipótesis.} \pendiente{hipótesis cuantificada de B3}
+\textbf{Hipótesis.} Con 500 solicitudes y 20 clientes concurrentes por
+corrida, tres réplicas aumentarán el rendimiento y reducirán el P95 frente
+a una réplica, sin aumentar el porcentaje de errores. Se comparan tres
+repeticiones por configuración. Esta hipótesis se fijó antes de medir;
+no se presupone una mejora proporcional al número de réplicas.

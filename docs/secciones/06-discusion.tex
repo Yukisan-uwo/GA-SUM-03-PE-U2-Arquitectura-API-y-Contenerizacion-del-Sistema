@@ -34,7 +34,18 @@ devolviera HTTP 200. Las tres condiciones se cumplieron dentro de
 los 120 segundos previstos en las cinco corridas.
 
 \textbf{B3 (Roger).}
-\pendiente{si se cumplió la hipótesis de B3 y por qué}
+No se cumplió la mejora esperada: tres réplicas redujeron el rendimiento
+medio y aumentaron la latencia y el P95, aunque mantuvieron 0\,\% de
+errores. Los logs sí demuestran balanceo efectivo, por lo que distribuir
+peticiones no implica necesariamente acelerar esta carga.
+Gateway, Nginx, PostgreSQL, generador y réplicas compartieron equipo.
+La contención de recursos y las dependencias comunes son explicaciones
+posibles, no causas demostradas: no se midieron CPU, colas ni tiempos
+de base de datos durante la carga.
+La evaluación de Mostofi et al.~\cite{mostofi2023tracedriven} utiliza
+patrones de carga y objetivos de tiempo de respuesta para seleccionar
+recursos. Esto respalda la necesidad de evaluar la asignación con
+mediciones, pero no demuestra la causa del resultado de B3.
 
 \subsection{Decisión de contenerización y despliegue para el PFC}
 % Responsable: todo el equipo; redacta quien se acuerde.
@@ -63,4 +74,14 @@ observación por corrida después de 60 segundos. El estado de salud
 registrado corresponde a la última comprobación de Docker en ese momento.
 
 \textbf{B3 (Roger).}
-\pendiente{factores que pudieron distorsionar las mediciones de B3}
+Se realizaron solo tres repeticiones por configuración en un único
+equipo, con 500 solicitudes por corrida y tiempos de carga inferiores
+a cuatro segundos. Esto limita la estabilidad de los estimadores y
+no permite extrapolar a carga sostenida ni a varios nodos.
+Hubo una interrupción entre sesiones; no se puede garantizar un estado
+térmico, de cachés o de actividad de fondo idéntico.
+No se registró el consumo de recursos de los procesos concurrentes
+durante las mediciones.
+El límite 10000 es una condición experimental, no una recomendación
+de seguridad para producción. Las comparaciones son descriptivas;
+no se realizó una prueba de significancia estadística.

@@ -17,7 +17,13 @@
   en 5 de 5 corridas (Figura~\ref{fig:b2}).
 
   \item \textbf{B3.}
-  \pendiente{conclusión cuantificada de Roger}
+  Con 500 solicitudes y 20 clientes por corrida, pasar de una a tres
+  réplicas redujo el rendimiento medio de 578,10 a 331,88 solicitudes/s
+  (42,59\,\%) y aumentó el promedio de los P95 de 55,67 a 106,13 ms.
+  Las 3000 solicitudes fueron exitosas y el reparto entre tres destinos
+  quedó demostrado, pero no la mejora de rendimiento. Para esta carga
+  y equipo se recomienda conservar una réplica como referencia y
+  diagnosticar los recursos compartidos antes de justificar el escalado.
 
   \item \textbf{Contrato y pruebas.} En el contrato final se documentan
   cinco operaciones y doce códigos de respuesta distintos; las tres

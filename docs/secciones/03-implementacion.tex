@@ -68,7 +68,23 @@ Los puertos del Gateway y Portainer se publican en \texttt{127.0.0.1} y se puede
 
 \subsection{Balanceo y escalado}
 % Responsable: Roger. Configuración del balanceador y de las réplicas.
-\pendiente{configuración del balanceador y de las réplicas}
+La configuración adicional \path|compose.escalado.yml| se combina
+con el Compose base sin modificarlo. El Gateway envía las consultas
+a \texttt{balanceador-refuerzos}; las réplicas no publican puertos
+del host ni usan nombres fijos de contenedor, evitando conflictos
+al solicitar tres instancias mediante la opción de escalado de Compose.
+
+Nginx utiliza el DNS interno de Docker, con actualización cada cinco
+segundos, para resolver \texttt{servicio-refuerzos}. El upstream aplica
+round-robin y los logs incluyen la IP de destino y el estado devuelto.
+Se mantiene un sistema de archivos de solo lectura, con temporales
+en \path|/tmp|. El chequeo de salud de Nginx comprueba el balanceador,
+no la disponibilidad funcional de sus destinos.
+
+El parámetro \texttt{SGRA\_RATE\_LIMIT\_USUARIO} conserva 60 como valor
+normal y permite usar 10000 durante B3. La autenticación del Gateway,
+la validación JWT de Refuerzos y la conexión con PostgreSQL se
+mantienen en ambas configuraciones.
 
 \subsection{Correspondencia con el contrato OpenAPI}
 % Responsable: Mera.
