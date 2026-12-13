@@ -193,3 +193,5 @@ Se incorporó el script \texttt{preparar-entorno.ps1} para automatizar la genera
 El despliegue se verificó desde un clon limpio del repositorio, comprobando el inicio de los seis contenedores y la respuesta HTTP 200 del API Gateway en su endpoint de salud.
 
 También se corrigió el manejo de tipos de contenido no soportados. Las peticiones autenticadas POST y PATCH con contenido \texttt{text/plain} devolvieron HTTP 415, conforme al contrato OpenAPI, conservando la ruta original de cada petición en la respuesta de error.
+
+Después de aplicar las correcciones, se ejecutó nuevamente la colección de Postman mediante Newman desde el clon limpio del repositorio. Las 16 peticiones HTTP y las 35 comprobaciones automatizadas finalizaron sin fallos, confirmando que los cambios no afectaron los escenarios funcionales y de seguridad previamente validados. Las evidencias de esta ejecución se conservan en \texttt{evidencias/cierre/}.

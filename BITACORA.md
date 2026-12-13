@@ -382,6 +382,9 @@
 - Comprobación de ambas operaciones con contenido text/plain.
 - Actualización de la carátula, protocolo y tabla de aportes.
 - Incorporación de evidencias de las verificaciones finales.
+- Ejecución de pruebas de regresión mediante Newman:
+  16 peticiones HTTP y 35 comprobaciones aprobadas,
+  sin fallos, después de corregir el HTTP 415.
 
 **Resultado:** despliegue satisfactorio y respuestas HTTP 415 conforme al contrato OpenAPI, sin modificar los datos experimentales originales.
 
