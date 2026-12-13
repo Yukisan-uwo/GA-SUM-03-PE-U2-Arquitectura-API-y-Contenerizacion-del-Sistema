@@ -151,10 +151,7 @@ partir de esos valores genera las tablas y las figuras de la
 Sección~\ref{sec:resultados}, de esta manera ningún resultado se
 transcribe manualmente al informe.
 
-Una vez terminadas todas las mediciones, se generará el archivo
-\texttt{data/SHA256SUMS} con el hash de cada archivo de datos crudos. Con
-el comando \texttt{python analysis/sha256\_datos.py comprobar} se puede
-verificar que los datos no se modificaron después de medir.
+Una vez terminadas las mediciones, se generó el archivo \texttt{data/SHA256SUMS} con los hashes de los 53 archivos de datos crudos de los experimentos B1, B2 y B3. Su integridad se comprobó mediante el comando \texttt{python analysis/sha256\_datos.py comprobar}.
 
 Los experimentos B1 y B2 se ejecutaron sobre Windows con Docker Desktop;
 B3 utilizó Docker Engine directamente sobre Linux/Omarchy, sin Docker

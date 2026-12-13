@@ -185,3 +185,11 @@ entre una ejecución completa y la siguiente debe esperarse un minuto.
   \caption{Ejecución de la colección de Postman con las 35 pruebas aprobadas.}
   \label{fig:postman}
 \end{figure}
+
+\subsection{Verificación final de reproducibilidad y contrato}
+
+Se incorporó el script \texttt{preparar-entorno.ps1} para automatizar la generación de credenciales locales y claves JWT independientes, evitando el uso de los valores provisionales de la plantilla de configuración.
+
+El despliegue se verificó desde un clon limpio del repositorio, comprobando el inicio de los seis contenedores y la respuesta HTTP 200 del API Gateway en su endpoint de salud.
+
+También se corrigió el manejo de tipos de contenido no soportados. Las peticiones autenticadas POST y PATCH con contenido \texttt{text/plain} devolvieron HTTP 415, conforme al contrato OpenAPI, conservando la ruta original de cada petición en la respuesta de error.

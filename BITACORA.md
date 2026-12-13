@@ -368,3 +368,23 @@
 **Commit:** [`fb51e6a`](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/fb51e6a).
 
 **Resultado:** documentación y evidencias de la práctica completadas, video publicado y entrega realizada dentro del plazo establecido.
+
+## 12/12/2026 — Correcciones finales y verificación del despliegue
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Automatización de la generación de credenciales locales.
+- Verificación del despliegue desde un clon limpio.
+- Corrección del manejo de HTTP 415.
+- Incorporación de pruebas automatizadas para POST y PATCH.
+- Comprobación de ambas operaciones con contenido text/plain.
+- Actualización de la carátula, protocolo y tabla de aportes.
+- Incorporación de evidencias de las verificaciones finales.
+
+**Resultado:** despliegue satisfactorio y respuestas HTTP 415 conforme al contrato OpenAPI, sin modificar los datos experimentales originales.
+
+**Evidencias:** `evidencias/cierre/`.
+
+**Commits:** `df7ebb8` y `31cd7a6`.
