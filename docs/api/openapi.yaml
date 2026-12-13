@@ -4,7 +4,7 @@ info:
   version: 1.2.0
   description: >-
     Contrato del microservicio Refuerzos desplegado con Docker Compose en la
-    PE-U2. Parte del contrato de FORM-TL-03 y se limita a las operaciones de
+    PE-U2. Parte del contrato de GA-TL-03 y se limita a las operaciones de
     solicitudes de refuerzo implementadas. El acceso se realiza a través del
     API Gateway, que emite el token JWT mediante POST /api/v1/sesiones.
 servers:
