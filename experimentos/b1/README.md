@@ -92,3 +92,9 @@ Reducción (%) = (1 - tamaño medio multietapa / tamaño medio una etapa) × 100
 Se comparan también los tiempos medios de construcción y arranque de ambas variantes.
 
 Los resultados preliminares utilizados para verificar el funcionamiento de los Dockerfiles no forman parte de las mediciones definitivas.
+
+## Aclaración de evidencias
+
+La captura `03-tamano-exacto-imagenes.png` corresponde a una prueba preliminar realizada antes de las mediciones definitivas.
+
+Los resultados utilizados para el análisis experimental son los registrados en `data/b1/b1_imagenes.csv` y respaldados por la captura `05-resultados-experimentales-b1.png`.

@@ -17,6 +17,21 @@
 
 **Resultado:** estructura inicial preparada para el trabajo de los integrantes.
 
+## 08/12/2026 — Estructura del repositorio y contrato base
+
+**Participante:** Mera Jumbo Allison Michelle.
+
+**Commits:** `af1f18e` — Crea estructura del repositorio e incorpora el contrato OpenAPI base del FORM-TL-03.
+
+**Actividades realizadas:**
+
+- Revisión del contrato OpenAPI de FORM-TL-03 y de las rutas del API Gateway definidas en la entrega 2.
+- Identificación de diferencias entre ambos: rutas de sesiones, ausencia de endpoint de autenticación y dependencias con los servicios Académico y Espacios.
+- Propuesta de los tres endpoints de la práctica: POST, GET por id y PATCH de solicitudes.
+- Creación de las carpetas `experimentos`, `data`, `analysis` y `docs/api`, e incorporación del contrato base.
+
+**Resultado:** contrato base incorporado y endpoints acordados con el responsable del microservicio.
+
 ## 09/12/2026 — Adaptación del microservicio Refuerzos
 
 **Participante:** Zambrano Párraga Luis Mario.
@@ -42,21 +57,6 @@
 
 **Commit:** [aa28ac4](https://github.com/Yukisan-uwo/GA-SUM-03-PE-U2-Arquitectura-API-y-Contenerizacion-del-Sistema/commit/aa28ac45724d1f723e3a9ac941c06354e57ebf2e)
 
-## 08/12/2026 — Estructura del repositorio y contrato base
-
-**Participante:** Mera Jumbo Allison Michelle.
-
-**Commits:** `af1f18e` — Crea estructura del repositorio e incorpora el contrato OpenAPI base del FORM-TL-03.
-
-**Actividades realizadas:**
-
-- Revisión del contrato OpenAPI de FORM-TL-03 y de las rutas del API Gateway definidas en la entrega 2.
-- Identificación de diferencias entre ambos: rutas de sesiones, ausencia de endpoint de autenticación y dependencias con los servicios Académico y Espacios.
-- Propuesta de los tres endpoints de la práctica: POST, GET por id y PATCH de solicitudes.
-- Creación de las carpetas `experimentos`, `data`, `analysis` y `docs/api`, e incorporación del contrato base.
-
-**Resultado:** contrato base incorporado y endpoints acordados con el responsable del microservicio.
-
 ## 09/12/2026 — Adaptación del contrato y pruebas automatizadas en Postman
 
 **Participante:** Mera Jumbo Allison Michelle.
@@ -79,30 +79,6 @@
 - El servicio Académico quedaba `unhealthy` porque las claves JWT del `.env` no estaban en Base64. Se generaron claves de 32 bytes en Base64 con PowerShell.
 
 **Resultado:** Contrato validado y colección funcionando contra el sistema contenerizado. Las 6 pruebas pendientes dependen de la operación PATCH y de la unificación del formato de errores.
-
-## 10/12/2026 — Implementación de PATCH y seguridad del API
-
-**Participante:** Zambrano Párraga Luis Mario.
-
-**Actividades realizadas:**
-
-- Implementación del endpoint PATCH para modificar el estado de las solicitudes.
-- Incorporación de un bloqueo de registros mediante FOR UPDATE para controlar modificaciones concurrentes.
-- Configuración de permisos y rutas en el API Gateway y Refuerzos.
-- Incorporación de cuentas de demostración para estudiantes y docentes.
-- Adaptación del formato de errores al contrato OpenAPI.
-- Ejecución de 18 pruebas unitarias y de contexto.
-- Verificación de la cancelación y aprobación de solicitudes mediante HTTP.
-- Comprobación del rechazo de peticiones sin token y del acceso a solicitudes ajenas.
-- Verificación de los cambios de estado y comentarios en PostgreSQL.
-
-**Problemas resueltos:**
-
-- Falta de enrutamiento y autorización para peticiones PATCH.
-- Diferencias entre el formato de errores del Gateway y el contrato TL-03.
-- Limitación de la autenticación a una única cuenta de demostración.
-
-**Resultado:** 18 pruebas aprobadas sin fallos ni errores. Se comprobó la cancelación y aprobación de solicitudes con HTTP 200, el rechazo sin token con HTTP 401 y la denegación del acceso a solicitudes ajenas con HTTP 403.
 
 ## 09/12/2026 — Despliegue local de SGRA
 
@@ -127,6 +103,30 @@
 **Resultado:** Gateway respondió HTTP 200 con `status: UP`. Portainer mostró cinco contenedores en `healthy` y su propio contenedor en `running`.
 
 **Evidencias:** [Compose](evidencias/despliegue/01-compose-ps.png), [estado del Gateway](evidencias/despliegue/02-gateway-health.png) y [contenedores en Portainer](evidencias/despliegue/03-portainer-contenedores.png).
+
+## 10/12/2026 — Implementación de PATCH y seguridad del API
+
+**Participante:** Zambrano Párraga Luis Mario.
+
+**Actividades realizadas:**
+
+- Implementación del endpoint PATCH para modificar el estado de las solicitudes.
+- Incorporación de un bloqueo de registros mediante FOR UPDATE para controlar modificaciones concurrentes.
+- Configuración de permisos y rutas en el API Gateway y Refuerzos.
+- Incorporación de cuentas de demostración para estudiantes y docentes.
+- Adaptación del formato de errores al contrato OpenAPI.
+- Ejecución de 18 pruebas unitarias y de contexto.
+- Verificación de la cancelación y aprobación de solicitudes mediante HTTP.
+- Comprobación del rechazo de peticiones sin token y del acceso a solicitudes ajenas.
+- Verificación de los cambios de estado y comentarios en PostgreSQL.
+
+**Problemas resueltos:**
+
+- Falta de enrutamiento y autorización para peticiones PATCH.
+- Diferencias entre el formato de errores del Gateway y el contrato TL-03.
+- Limitación de la autenticación a una única cuenta de demostración.
+
+**Resultado:** 18 pruebas aprobadas sin fallos ni errores. Se comprobó la cancelación y aprobación de solicitudes con HTTP 200, el rechazo sin token con HTTP 401 y la denegación del acceso a solicitudes ajenas con HTTP 403.
 
 ## 10/12/2026 — Preparación del experimento B1
 
