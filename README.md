@@ -38,21 +38,19 @@ Las adaptaciones realizadas específicamente para esta práctica se encuentran r
 
 Abrir PowerShell 7 en la raíz del repositorio con Docker Desktop en modo de contenedores Linux.
 
-Si es la primera ejecución, crear el archivo de configuración:
+### Preparación del entorno
+
+Si es la primera ejecución, generar el archivo de configuración:
 
 ```powershell
-Copy-Item .env.example .env
+pwsh -NoProfile -File preparar-entorno.ps1
 ```
 
-Abrir `.env` y reemplazar los valores de ejemplo por contraseñas propias. Las variables `SGRA_JWT_SECRET` y `SGRA_INTERNO_JWT_SECRET` requieren claves distintas, codificadas en Base64 y de al menos 32 bytes.
+El script genera contraseñas aleatorias para PostgreSQL, RabbitMQ y las tres cuentas de demostración, además de dos claves JWT independientes de 32 bytes codificadas en Base64.
 
-Para generar cada clave, ejecutar en PowerShell:
+**Importante:** no copiar directamente `.env.example` sin reemplazar sus valores. Las contraseñas que comienzan por `CAMBIAR_` no habilitan las cuentas de demostración y las claves JWT provisionales no permiten iniciar los servicios.
 
-```powershell
-[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
-```
-
-Ejecutar el comando dos veces y asignar cada resultado a su variable correspondiente. El archivo `.env` no debe subirse al repositorio.
+El archivo `.env` es local, no debe subirse al repositorio y no se sobrescribe si ya existe. Las contraseñas generadas pueden consultarse localmente para configurar Postman.
 
 ### Cuentas de demostración
 
