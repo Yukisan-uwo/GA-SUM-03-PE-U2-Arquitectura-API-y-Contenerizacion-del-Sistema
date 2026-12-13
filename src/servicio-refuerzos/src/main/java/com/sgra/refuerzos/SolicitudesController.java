@@ -23,7 +23,6 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-import org.springframework.web.HttpMediaTypeNotSupportedException;
 
 @RestController
 @Profile("poc")
@@ -504,16 +503,6 @@ class SolicitudesController {
         return problema(
                 invalida("La solicitud no cumple el formato requerido"),
                 request);
-    }
-
-    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    ResponseEntity<Map<String, Object>> tipoNoSoportado(
-            HttpServletRequest request) {
-
-        return problema(new ErrorSolicitud(
-                HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                "TIPO_CONTENIDO_NO_SOPORTADO",
-                "Se requiere application/json"), request);
     }
 
     @ExceptionHandler({
