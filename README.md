@@ -36,11 +36,19 @@ Las adaptaciones realizadas específicamente para esta práctica se encuentran r
 
 ## Levantar la infraestructura
 
-Abrir PowerShell 7 en la raíz del repositorio con Docker Desktop en modo de contenedores Linux.
+Abrir Windows PowerShell 5.1 o PowerShell 7 en la raíz del repositorio con Docker Desktop en modo de contenedores Linux.
 
 ### Preparación del entorno
 
-Si es la primera ejecución, generar el archivo de configuración:
+Si es la primera ejecución, generar el archivo de configuración.
+
+Con Windows PowerShell 5.1:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File preparar-entorno.ps1
+```
+
+Con PowerShell 7:
 
 ```powershell
 pwsh -NoProfile -File preparar-entorno.ps1
